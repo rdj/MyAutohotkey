@@ -173,17 +173,10 @@ class RdjProgs {
         this.ALL[this.XIV_LAUNCHER] := { exe: "XIVLauncher.exe", path: "%LocalAppData%\XIVLauncher\" }
 
         ;;
-        ;; Repositioning: Primary 3840x2160 @2x, Secondary 1440x2560 @1x
+        ;; Repositioning: Primary 3840x2160 @150%, Secondary 1440x2560 @100%
         ;;
-        ;; If a window touches the @2x monitor, it gets a different,
-        ;; very confusing coordinate system. Because certain windows
-        ;; like Firefox have large invisible borders, in order to come
-        ;; within like 12px of filling the secondary monitor
-        ;; horizontally, they spill over onto the @2x monitor.
-        ;;
-        ;; In other words, all the position/size numbers in the
-        ;; situation are crazypants and basically just have to be
-        ;; reached via expirimentation to get the desired effect. 
+        ;; The x/y/w/h entries use AHK's system DPI and include invisible
+        ;; resize borders. At 150% the secondary appears as 2160x3840.
         ;;
 
         ;; Top area
@@ -198,8 +191,9 @@ class RdjProgs {
         this.ALL[this.OBS] := { exe: "obs64.exe", runTarget: "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\OBS Studio\OBS Studio (64bit).lnk", x: -2160 -8, y: 1490 -12, w: 2160 +14, h: 760 }
         this.ALL[this.TEAMCRAFT] := { title: "^(?!FFXIV Teamcraft - Alarms overlay)", exe: "FFXIV Teamcraft.exe", path: "%LocalAppData%\ffxiv-teamcraft\", x: -2160 -10, y: 1080 * 1.5 - 12, w: 2160 + 16, h: 202 }
 
-        ;; Lower area
-        this.ALL[this.DISCORD] := { exe: "Discord.exe", runTarget: "%AppData%\Microsoft\Windows\Start Menu\Programs\Discord Inc\Discord.lnk", x: -2160 -8, y: 2720 - 16, w: 2160 +14, h: 0 }
+        ;; Lower area: visible top in physical pixels from the work area.
+        ;; Set h for a fixed visible height, or omit it to fill down to the taskbar.
+        this.ALL[this.DISCORD] := { exe: "Discord.exe", runTarget: "%AppData%\Microsoft\Windows\Start Menu\Programs\Discord Inc\Discord.lnk", monitor: 2, top: 1803 }
 
         ; this.ALL[this.BLIZZARD] := { title: "Blizzard Battle[.]net", exe: "Battle.net.exe", runTarget: "%ProgramFiles32%\Battle.net\Battle.net Launcher.exe", x: -1080, y: 743, w: 1080, h: 637 }
         ; this.ALL[this.BLIZZARD_FRIENDS] := { title: "Friends", exe: "Battle.net.exe", x: -320, y: 743, w: 320, h: 637 }
@@ -222,11 +216,68 @@ class RdjProgs {
 
     Reposition( spec ) {
         local foo
+        if ( spec.monitor ) {
+            return this.FitToWorkArea( spec )
+        }
         if ( "" == spec.x ) {
             return
         }
         WinMove % this.WinTarget( spec ), , spec.x, spec.y, spec.w, spec.h
         WinMove % this.WinTarget( spec ), , spec.x, spec.y, spec.w, spec.h
+    }
+
+    FitToWorkArea( spec ) {
+        local hwnd := WinExist( this.WinTarget( spec ) )
+        if ( !hwnd ) {
+            return
+        }
+        WinGet state, MinMax, ahk_id %hwnd%
+        if ( state != 0 ) {
+            return
+        }
+
+        ; DWM reports physical pixels. Use the same units for SysGet,
+        ; WinGetPos and WinMove, then restore AHK's DPI context.
+        local perMonitorAware := -3
+        local previous := DllCall("User32\SetThreadDpiAwarenessContext", "Ptr", perMonitorAware, "Ptr")
+        if ( !previous ) {
+            return
+        }
+        try {
+            SysGet area, MonitorWorkArea, % spec.monitor
+            areaTop += spec.top
+            if ( areaLeft == "" || areaTop >= areaBottom ) {
+                return
+            }
+            if ( spec.h > 0 ) {
+                areaBottom := Min(areaBottom, areaTop + spec.h)
+            }
+
+            ; Moving between monitors can change the resize borders.
+            ; Measure again after the first move to correct for that.
+            VarSetCapacity(frame, 16, 0)
+            Loop 2 {
+                WinGetPos x, y, w, h, ahk_id %hwnd%
+                ; DWMWA_EXTENDED_FRAME_BOUNDS excludes invisible borders.
+                if ( DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", hwnd, "UInt", 9, "Ptr", &frame, "UInt", 16) != 0 ) {
+                    return
+                }
+                left := NumGet(frame, 0, "Int")
+                top := NumGet(frame, 4, "Int")
+                right := NumGet(frame, 8, "Int")
+                bottom := NumGet(frame, 12, "Int")
+                if ( left == areaLeft && top == areaTop && right == areaRight && bottom == areaBottom ) {
+                    return
+                }
+                x += areaLeft - left
+                y += areaTop - top
+                w += (areaRight - areaLeft) - (right - left)
+                h += (areaBottom - areaTop) - (bottom - top)
+                WinMove ahk_id %hwnd%, , x, y, w, h
+            }
+        } finally {
+            DllCall("User32\SetThreadDpiAwarenessContext", "Ptr", previous, "Ptr")
+        }
     }
 
     RunOrActivate( name ) {
