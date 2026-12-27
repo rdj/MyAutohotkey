@@ -1,6 +1,5 @@
-;; This will restore remove the office apps from the hyper key
-;; shortcuts, but the system also tries to run office or open the web
-;; site to purchase office when the hyper key is pressed by itself.
+;; Forward Hyper shortcuts as Ctrl+Alt+Shift combinations without Win.
+;; Pressing Hyper alone can still open Office or its website.
 ;;
 ;; To fix this, from an Administrator window:
 ;;    REG ADD HKCU\Software\Classes\ms-officeapp\Shell\Open\Command /t REG_SZ /d rundll32

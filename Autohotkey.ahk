@@ -15,7 +15,7 @@
 ;;; Windows registry changes keycodes thus:
 ;;;
 ;;; CapsLock = LCtrl
-;;; LCtrl = vkFF (usually used for laptop Fn keys)
+;;; LCtrl = vkFF
 ;;; RCtrl = RCtrl
 ;;;
 ;;; The universal vkFF::LCtrl mapping restores the physical left
@@ -34,14 +34,12 @@
 #Include ShellRun.ahk
 
 #KeyHistory 0
-;;#KeyHistory 100
-;;#InstallKeybdHook
 
 #MenuMaskKey vkFFsc001 ; Default is Ctrl, which Emacs doesn't like
 
 SetTitleMatchMode RegEx
 
-#NoEnv ; Don't create AHK vars for all env vars
+#NoEnv ; Read environment variables explicitly.
 EnvGet AppData, APPDATA
 EnvGet LocalAppData, LocalAppData
 EnvGet ProgramFiles32, ProgramFiles(x86)
@@ -75,9 +73,7 @@ Menu Tray, Add, Check launch shortcuts, CheckLaunchers
 ;;;
 ;;; END AUTO-EXECUTION
 ;;;
-;;; No code -- including var init -- runs below this line.
-;;;
-;;; The rest of the file can only use #Directives and hotkey defs.
+;;; The return below ends startup. Hotkeys and menu items run on demand.
 ;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 Return
@@ -89,13 +85,8 @@ CheckLaunchers:
     MsgBox 0, Launch shortcuts, % problems != "" ? problems : "All launch targets were found."
     Return
 
-;; When AHK intercepts a Win+? hotkey, it sends the value from
-;; #MenuMaskKey (default Ctrl) to prevent the start menu from opening.
-;; We can do the same thing in just the LWin/RWin handlers to prevent
-;; the start menu from coming up when a particular program is active.
-;; Would be better to share the MenuMaskKey instead of duplicating it,
-;; but there doesn't seem to be a way to access to the value, and the
-;; #MenuMaskKey directive can't reference variables or functions.
+;; Keep this key in sync with #MenuMaskKey to suppress the Start menu
+;; when a game intercepts the Windows key.
 RdjDisableStartMenu() {
     Send {Blind}{vkFFsc001}
 }
@@ -154,8 +145,6 @@ class RdjProgs {
     ;;
     ;;   Get-StartApps | Where-Object Name -like '*ChatGPT*'
 
-    ;; This is a mess, but AHK's version of line continutation is
-    ;; pretty funky and ill-suited to formatting this reasonably
     __New() {
         ;;
         ;; Launch hotkeys only, no repositioning
@@ -331,10 +320,7 @@ class RdjProgs {
             if ( spec.admin ) {
                 operation := "runas"
             }
-            ; Since this script runs elevated, any command executed
-            ; with Run would also run elevated. By using ShellRun,
-            ; commands run with limited permissions unless we use the
-            ; runas operation.
+            ; Launch through Explorer. Only admin entries request elevation.
             ShellRun( this.RunTarget( spec ), , UserProfile, operation, nShowCmd )
         }
     }
@@ -448,35 +434,6 @@ class FFKeyboardMode {
   ~LWin:: RdjDisableStartMenu()
   ~RWin:: RdjDisableStartMenu()
 
-  ;; At one point I guess I had Ctrl+Shift+Alt shortcuts in FFXIV and
-  ;; had Left Control and the "Apps Key" sending that modifier. But I
-  ;; haven't had a keyboard with an Apps Key in ages, and I don't have
-  ;; any CSA bindings, so I'm commenting that all out.
-
-  ;; Physical LCtrl becomes Ctrl+Shift+Alt. CapsLock is still LCtrl.
-  ; vkFF::
-  ; *vkFF::
-  ;   SetKeyDelay -1
-  ;   Send {Blind}{Ctrl DownTemp}{Shift DownTemp}{Alt DownTemp}
-  ;   Return
-  ; *vkFF up::
-  ;   SetKeyDelay -1
-  ;   Send {Blind}{Ctrl Up}{Shift Up}{Alt Up}
-  ;   Return
-
-  ; *AppsKey::
-  ;   SetKeyDelay -1
-  ;   Send {Blind}{Ctrl DownTemp}{Shift DownTemp}{Alt DownTemp}
-  ;   Return
-  ; *AppsKey up::
-  ;   SetKeyDelay -1
-  ;   Send {Blind}{Ctrl Up}{Shift Up}{Alt Up}
-  ;   Return
-
-  ;; Sometimes I hit Tab to try to switch targets in game while I have
-  ;; my AppsKey modifier down, so we don't want that switching programs
-  ;; ^!+Tab:: Send {Tab}
-
   #F1:: Send {numpadAdd}
   #q:: Send {numpad7}
   #w:: Send {numpad8}
@@ -512,7 +469,6 @@ class FFKeyboardMode {
 
   #Down:: Send {Media_Play_Pause}
   #Up:: Send {Media_Next}
-  ;; #Right:: Send !{F2} ; Mutes in-game audio
 
   #Space:: ffKeyboardMode.Toggle()
 

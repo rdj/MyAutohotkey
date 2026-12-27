@@ -1,15 +1,8 @@
 ;; FFPassword.ahk
 ;
-; Provides the FFPassword() function for loading your FFXIV password
-; from Windows Credential Manager. This lets you automate password
-; entry using Autohotkey without having your password sitting around
-; unencrypted for people to snoop.
-;
-; I created this because I found it overly burdensome to type a
-; reasonably secure password and enter a one-time code every single
-; time I wanted to launch the game. I wouldn't necessarily recommend
-; doing this if you're not using two-step authentication with the SQEX
-; Token smartphone app.
+; Both launchers use the local TOTP helper configured in FFCode().
+; The official launcher also reads the password from Windows Credential
+; Manager. XIVLauncher receives only the one-time code.
 ;
 ; Here are three reasonable ways to store your password in the Windows
 ; Credential Manager so that it can be used by this function:
@@ -32,17 +25,12 @@
 ;   4. Enter "ffxiv" for "Internet or network address" and "User name"
 ;   5. Enter your password in the password field
 ;
-; To use from your main autohotkey script, include this file the top:
+; Include this file in the main script with
 ;
 ;   #Include FFPassword.ahk
 ;
-; Then you can use the FFPassword() function to get your password.
-;
 ; FFLogin takes the active launcher HWND and fills the one-time code.
 ; Pass true as its second argument to fill the password first.
-;
-; I have only tested this on 64-bit Windows 10, but if I did it
-; correctly it should work on any modern Windows.
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
