@@ -18,10 +18,8 @@
 ;;; LCtrl = vkFF (usually used for laptop Fn keys)
 ;;; RCtrl = RCtrl
 ;;;
-;;; This lets me distinguish between CapsLock, LCtrl, and RCtrl
-;;; physical keys. The universal section maps vkFF to LCtrl, then in
-;;; any section that I care about them being different I undo that
-;;; mapping.
+;;; The universal vkFF::LCtrl mapping restores the physical left
+;;; Control key while keeping its key code distinct from CapsLock.
 ;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -50,7 +48,6 @@ EnvGet ProgramFiles32, ProgramFiles(x86)
 EnvGet UserProfile, UserProfile
 
 Apex             := RdjExeTarget("r5apex.exe")
-BlackOps4        := RdjExeTarget("BlackOps4.exe")
 FFXIV            := RdjExeTarget("ffxiv_dx11.exe")
 FFXIV_Launcher   := RdjExeTarget("ffxivlauncher.exe")
 FFXIV_Launcher64 := RdjExeTarget("ffxivlauncher64.exe")
@@ -59,9 +56,8 @@ Overwatch        := RdjExeTarget("Overwatch.exe")
 Pubg             := RdjExeTarget("TslGame.exe")
 Rainbow6         := RdjExeTarget("RainbowSix.exe")
 Valorant         := RdjExeTarget("VALORANT-Win64-Shipping.exe")
-Witcher3         := RdjExeTarget("witcher3.exe")
 
-for _, game in [Pubg, Overwatch, Fortnite, Rainbow6, BlackOps4, Apex, Valorant] {
+for _, game in [Pubg, Overwatch, Fortnite, Rainbow6, Apex, Valorant] {
     GroupAdd RdjGames, %game%
 }
 
@@ -478,19 +474,6 @@ class FFKeyboardMode {
         if (gamePid)
             Process Close, %gamePid%
     }
-    Return
-#If
-
-#If WinActive( BlackOps4 )
-  ;; Physical LCtrl becomes CapsLock. CapsLock is still LCtrl.
-  vkFF::CapsLock
-#If
-
-#If WinActive( Witcher3 )
-  vk07:: ; Xbox guide button
-    Send {F5 Down}
-    Sleep 10
-    Send {F5 Up}
     Return
 #If
 
