@@ -122,19 +122,18 @@ class RdjProgs {
     APPLE_MUSIC       := "apple_music"
     BLIZZARD          := "blizzard"
     BLIZZARD_FRIENDS  := "blizzard_friends"
+    CHAT_GPT          := "chatgpt"
     CHATTY            := "chatty"
     CHROME            := "chrome"
+    CODEX             := "codex"
     CMD               := "cmd"
     CMD_ADMIN         := "cmd_admin"
     DISCORD           := "discord"
     DROPBOX           := "dropbox"
     EMACS             := "emacs"
     FIREFOX           := "firefox"
-    GIT_SHELL         := "git_shell"
-    ITUNES            := "itunes"
     OBS               := "obs"
     ONEPASSWORD       := "1password"
-    PANDORA           := "pandora"
     SPOTIFY           := "spotify"
     STEAM             := "steam"
     TEAMCRAFT         := "teamcraft"
@@ -149,60 +148,65 @@ class RdjProgs {
     CHROME_OFFSET_W := 15
     CHROME_OFFSET_H := 8
 
-    FIREFOX_OFFSET_W := 10
-    FIREFOX_OFFSET_H := 6
-    FIREFOX_OFFSET_X := - ( this.FIREFOX_OFFSET_W / 2 )
-    FIREFOX_OFFSET_Y := -1
-
     ;; To run a Windows Store app you need a special runTarget value
     ;; which looks like:
     ;;
     ;;   runTarget: "shell:AppsFolder\PackageFamilyName!AppId"
     ;;
-    ;; Finding the PackageFamilyName and AppId takes some digging.
+    ;; You can find the AppID using Get-StartApps (Windows PowerShell):
     ;;
-    ;; One option is just using Windows Explorer to create a shortcut
-    ;; and examining its properties, though you can't copy/paste the
-    ;; values and the PackageFamilyName has a long random id in it.
-    ;;
-    ;; So here's how to do it with powershell:
-    ;;
-    ;;   PS > Import-Module -SkipEditionCheck Appx
-    ;;   PS > $pkgname = Get-AppxPackage | Select Name | findstr Spotify
-    ;;   PS > $pkgfam = (Get-AppxPackage -Name $pkgname).PackageFamilyName
-    ;;   PS > $appid = (Get-AppxPackage -Name $pkgname | Get-AppxPackageManifest).package.applications.application.id[0]
-    ;;   PS > echo "ShellRun:AppsFolder\${pkgfam}!${appid}"
-    ;;   ShellRun:AppsFolder\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify
+    ;;   Get-StartApps | Where-Object Name -like '*ChatGPT*'
 
     ;; This is a mess, but AHK's version of line continutation is
     ;; pretty funky and ill-suited to formatting this reasonably
     __New() {
-;        this.ALL[this.ACT] := { title: "^Advanced Combat Tracker", exe: "Advanced Combat Tracker.exe", path: "%ProgramFiles32%\Advanced Combat Tracker\", admin: true, x: -1080 + this.CHROME_OFFSET_X, y: 743, w: 1080 + this.CHROME_OFFSET_W, h: 637 + this.CHROME_OFFSET_H }
-        this.ALL[this.ACT] := { title: "^Advanced Combat Tracker", exe: "Advanced Combat Tracker.exe", path: "%ProgramFiles32%\Advanced Combat Tracker\", x: -1080 + this.CHROME_OFFSET_X, y: 840, w: 1080 + this.CHROME_OFFSET_W, h: 540 + this.CHROME_OFFSET_H }
-        this.ALL[this.APPLE_MUSIC] := { title: "Apple Music", exe: "AppleMusic.exe", runTarget: "shell:AppsFolder\AppleInc.AppleMusicWin_nzyj5cx40ttqa!App", x: -1080 + this.CHROME_OFFSET_X, y: 840, w: 1080 + this.CHROME_OFFSET_W, h: 540 + this.CHROME_OFFSET_H }
-        this.ALL[this.BLIZZARD] := { title: "Blizzard Battle[.]net", exe: "Battle.net.exe", runTarget: "%ProgramFiles32%\Battle.net\Battle.net Launcher.exe", x: -1080, y: 743, w: 1080, h: 637 }
-        this.ALL[this.BLIZZARD_FRIENDS] := { title: "Friends", exe: "Battle.net.exe", x: -320, y: 743, w: 320, h: 637 }
-        this.ALL[this.CHROME] := { title: "^(?!FFXIV Crafting Optimizer)", exe: "chrome.exe", path: "%ProgramFiles32%\Google\Chrome\Application\", x: ( -1080 + this.CHROME_OFFSET_X ), y: 0, w: ( 1080 + this.CHROME_OFFSET_W ), h: ( 300 + 743 + this.CHROME_OFFSET_H ) } ; Chrome has like a phantom window that it insets the client window in
-        this.ALL[this.CHATTY] := { exe: "Chatty.exe", title: "Chatty", path: "%ProgramFiles32%\Chatty\", x: -1080, y: 1380, w: 1080, h: 500 }
+        ;;
+        ;; Launch hotkeys only, no repositioning
+        ;;
+        this.ALL[this.EMACS] := { exe: "emacs.exe", runTarget: "%ProgramFiles%\Emacs\emacs-30.2\bin\runemacs.exe", hide: true }
         this.ALL[this.CMD] := { title: "^(?!Administrator)", exe:"cmd.exe", path: "%SystemRoot%\system32\" }
         this.ALL[this.CMD_ADMIN] := { title: "Administrator", exe:"cmd.exe", path: "%SystemRoot%\system32\", admin: true }
         this.ALL[this.DROPBOX] := { title: "Dropbox", exe: "Explorer.EXE", runTarget: "%UserProfile%\Dropbox" }
-        this.ALL[this.DISCORD] := { exe: "Discord.exe", runTarget: "%AppData%\Microsoft\Windows\Start Menu\Programs\Hammer & Chisel, Inc\Discord.lnk", x: -1080, y: 1380, w: 1080, h: 500 }
-        this.ALL[this.EMACS] := { exe: "emacs.exe", runTarget: "%ProgramData%\chocolatey\bin\runemacs.exe", hide: true }
-        this.ALL[this.FIREFOX] := { title: "ahk_class MozillaWindowClass", exe: "firefox.exe", path: "%ProgramFiles%\Mozilla Firefox\", x: -1080 + this.FIREFOX_OFFSET_X, y: 0 + this.FIREFOX_OFFSET_Y, w: 1080 + this.FIREFOX_OFFSET_W, h: 100 + 743 + this.FIREFOX_OFFSET_H }
-        this.ALL[this.GIT_SHELL] := { exe: "mintty.exe", runTarget: "%AllUsersProfile%\Microsoft\Windows\Start Menu\Programs\Git\Git Bash.lnk" }
-        this.ALL[this.ITUNES] := { exe: "iTunes.exe", path: "%ProgramFiles%\iTunes\", x: -1080, y: 743, w: 1080, h: 637 }
-        this.ALL[this.OBS] := { exe: "obs64.exe", runTarget: "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\OBS Studio\OBS Studio (64bit).lnk", x: -1080 + this.CHROME_OFFSET_X, y: 843, w: 1080 + this.CHROME_OFFSET_W, h: 637 - 100 + this.CHROME_OFFSET_H }
-        this.ALL[this.ONEPASSWORD] := { exe: "1Password.exe", path: "%UserProfile%\AppData\Local\1Password\app\8\" }
-        this.ALL[this.PANDORA] := { exe: "Pandora.exe", runTarget: "shell:AppsFolder\PandoraMediaInc.29680B314EFC2_n619g4d5j0fnw!App", x: ( -1080 + this.CHROME_OFFSET_X ), y: 0, w: ( 1080 + this.CHROME_OFFSET_W ), h: ( 743 + this.CHROME_OFFSET_H ) }
-        this.ALL[this.SPOTIFY] := { title: "^.", exe: "Spotify.exe", runTarget: "shell:AppsFolder\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify", x: ( -1080 + this.CHROME_OFFSET_X ), y: 743 + 38, w: ( 1080 + this.CHROME_OFFSET_W - 8), h: ( 637 - 100 + this.CHROME_OFFSET_H ) }
-        this.ALL[this.STEAM] := { title: "Friends", exe: "steamwebhelper.exe", runTarget: "%ProgramFiles32%\Steam\Steam.exe", x: -1080, y: 743, w: 320, h: 637 }
-        this.ALL[this.TEAMCRAFT] := { title: "^(?!FFXIV Teamcraft - Alarms overlay)", exe: "FFXIV Teamcraft.exe", path: "%LocalAppData%\ffxiv-teamcraft\", x: -1080 + this.CHROME_OFFSET_X, y: 743, w: 1080 + this.CHROME_OFFSET_W, h: 637 + this.CHROME_OFFSET_H  }
-        ; runTarget: "%UserProfile%\TeamcraftNOUAC.cmd", hide: true
-        this.ALL[this.TEAMCRAFT_OVERLAY] := { title: "^FFXIV Teamcraft - Alarms overlay$", exe: "FFXIV Teamcraft.exe", x: 1874 + this.CHROME_OFFSET_X, y: 0, w: 300 + this.CHROME_OFFSET_W, h: 240 + this.CHROME_OFFSET_H }
+        this.ALL[this.ONEPASSWORD] := { exe: "1Password.exe", runTarget: "shell:AppsFolder\Agilebits.1Password_amwd9z03whsfe!Agilebits.OnePassword" }
         this.ALL[this.TERMINAL] := { title: "^(?!Administrator)", exe:"WindowsTerminal.exe", runTarget: "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App" }
         this.ALL[this.TERMINAL_ADMIN] := { title: "^Administrator", exe:"WindowsTerminal.exe", runTarget: "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App", admin: true }
         this.ALL[this.XIV_LAUNCHER] := { exe: "XIVLauncher.exe", path: "%LocalAppData%\XIVLauncher\" }
+
+        ;;
+        ;; Repositioning: Primary 3840x2160 @2x, Secondary 1440x2560 @1x
+        ;;
+        ;; If a window touches the @2x monitor, it gets a different,
+        ;; very confusing coordinate system. Because certain windows
+        ;; like Firefox have large invisible borders, in order to come
+        ;; within like 12px of filling the secondary monitor
+        ;; horizontally, they spill over onto the @2x monitor.
+        ;;
+        ;; In other words, all the position/size numbers in the
+        ;; situation are crazypants and basically just have to be
+        ;; reached via expirimentation to get the desired effect. 
+        ;;
+
+        ;; Top area
+        this.ALL[this.FIREFOX] := { title: "ahk_class MozillaWindowClass", exe: "firefox.exe", path: "%ProgramFiles%\Mozilla Firefox\", x: -2160 -11, y: 0, w: 2160 + 18, h: 1080 }
+
+        ;; Middle area
+        this.ALL[this.ACT] := { title: "^Advanced Combat Tracker", exe: "Advanced Combat Tracker.exe", path: "%ProgramFiles32%\Advanced Combat Tracker\", x: -2160 - 9, y: 1080 * 1.5 - 10, w: 2160 + 18, h: 1100 +6 }
+        this.ALL[this.APPLE_MUSIC] := { title: "Apple Music", exe: "AppleMusic.exe", runTarget: "shell:AppsFolder\AppleInc.AppleMusicWin_nzyj5cx40ttqa!App", x: -2160 - 10, y: 1080 * 1.5 - 12, w: 2160 + 16, h: 202 }
+        this.ALL[this.CHAT_GPT] := { exe: "ChatGPT Classic.exe", runTarget: "shell:AppsFolder\OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0!ChatGPT", x: -2160 -10, y: 1080 * 1.5 - 12, w: 2160 + 16, h: 202 }
+        this.ALL[this.CODEX] := { exe: "ChatGPT.exe", runTarget: "shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App", x: -2160, y: 1080 * 1.5 - 12, w: 2160, h: 1100 }
+        this.ALL[this.SPOTIFY] := { title: "^.", exe: "Spotify.exe", path: "C:\Users\ryan\AppData\Roaming\Spotify\", x: -2160, y: 1080 * 1.5 - 12, w: 2160, h: 1100 }
+        this.ALL[this.OBS] := { exe: "obs64.exe", runTarget: "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\OBS Studio\OBS Studio (64bit).lnk", x: -2160 -8, y: 1490 -12, w: 2160 +14, h: 760 }
+        this.ALL[this.TEAMCRAFT] := { title: "^(?!FFXIV Teamcraft - Alarms overlay)", exe: "FFXIV Teamcraft.exe", path: "%LocalAppData%\ffxiv-teamcraft\", x: -2160 -10, y: 1080 * 1.5 - 12, w: 2160 + 16, h: 202 }
+
+        ;; Lower area
+        this.ALL[this.DISCORD] := { exe: "Discord.exe", runTarget: "%AppData%\Microsoft\Windows\Start Menu\Programs\Discord Inc\Discord.lnk", x: -2160 -8, y: 2720 - 16, w: 2160 +14, h: 0 }
+
+        ; this.ALL[this.BLIZZARD] := { title: "Blizzard Battle[.]net", exe: "Battle.net.exe", runTarget: "%ProgramFiles32%\Battle.net\Battle.net Launcher.exe", x: -1080, y: 743, w: 1080, h: 637 }
+        ; this.ALL[this.BLIZZARD_FRIENDS] := { title: "Friends", exe: "Battle.net.exe", x: -320, y: 743, w: 320, h: 637 }
+        ; this.ALL[this.CHROME] := { title: "^(?!FFXIV Crafting Optimizer)", exe: "chrome.exe", path: "%ProgramFiles32%\Google\Chrome\Application\", x: ( -1080 + this.CHROME_OFFSET_X ), y: 0, w: ( 1080 + this.CHROME_OFFSET_W ), h: ( 300 + 743 + this.CHROME_OFFSET_H ) } ; Chrome has like a phantom window that it insets the client window in
+        ; this.ALL[this.CHATTY] := { exe: "Chatty.exe", title: "Chatty", path: "%ProgramFiles32%\Chatty\", x: -1080, y: 1380, w: 1080, h: 500 }
+        ; this.ALL[this.STEAM] := { title: "Friends", exe: "steamwebhelper.exe", runTarget: "%ProgramFiles32%\Steam\Steam.exe", x: -1080, y: 743, w: 320, h: 637 }
+        ; this.ALL[this.TEAMCRAFT_OVERLAY] := { title: "^FFXIV Teamcraft - Alarms overlay$", exe: "FFXIV Teamcraft.exe", x: 1874 + this.CHROME_OFFSET_X, y: 0, w: 300 + this.CHROME_OFFSET_W, h: 240 + this.CHROME_OFFSET_H }
     }
 
     IsActive( name ) {
@@ -221,6 +225,7 @@ class RdjProgs {
         if ( "" == spec.x ) {
             return
         }
+        WinMove % this.WinTarget( spec ), , spec.x, spec.y, spec.w, spec.h
         WinMove % this.WinTarget( spec ), , spec.x, spec.y, spec.w, spec.h
     }
 
@@ -347,15 +352,16 @@ class FFKeyboardMode {
   ;;#PgUp:: spotifyKey("^{Up}")
   ;;#PgDn:: spotifyKey("^{Down}")
 
+  #^0:: ShellRun( "powershell", "-ExecutionPolicy Bypass -File ./Scripts/Toggle-HDR.ps1", UserProfile, , 0 )
   #^1:: progs.RunOrActivate( progs.ONEPASSWORD )
   #^a:: progs.RunOrActivate( progs.ACT )
   #^c:: progs.RunOrActivate( progs.TERMINAL )
   #+c:: progs.RunOrActivate( progs.TERMINAL_ADMIN )
   #^d:: progs.RunOrActivate( progs.DROPBOX )
   #^e:: progs.RunOrActivate( progs.EMACS )
+  #^g:: progs.RunOrActivate( progs.CHAT_GPT )
   #+f:: progs.RunOrActivate( progs.TEAMCRAFT )
   #^h:: progs.RunOrActivate( progs.CHATTY )
-  #^i:: progs.RunOrActivate( progs.ITUNES )
   #^l:: progs.RunOrActivate( progs.XIV_LAUNCHER )
   #^o:: progs.RunOrActivate( progs.OBS )
   #^p:: progs.RunOrActivate( progs.SPOTIFY )
@@ -363,15 +369,15 @@ class FFKeyboardMode {
   #^q:: progs.RunOrActivate( progs.ACT )
   #^r:: progs.RepositionAll()
   #^s:: progs.RunOrActivate( progs.DISCORD )
-  #^t:: progs.RunOrActivate( progs.STEAM )
+  ;;#^t:: progs.RunOrActivate( progs.STEAM )
   #^u:: progs.RunOrActivate( progs.FIREFOX )
-  #^x:: progs.RunOrActivate( progs.GIT_SHELL )
+  #^x:: progs.RunOrActivate( progs.CODEX )
   #^z:: progs.RunOrActivate( progs.BLIZZARD )
 
   #+e:: Edit
   #+r:: Reload
   ;; Voicemeeter: restart audio engine
-  #+v:: ShellRun( ProgramFiles32 . "\VB\Voicemeeter\voicemeeterpro.exe", "-r", UserProfile, , 0 )
+  #+v:: ShellRun( ProgramFiles32 . "\VB\Voicemeeter\voicemeeterpro_x64.exe", "-r", UserProfile, , 0 )
 #If
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -477,14 +483,18 @@ class FFKeyboardMode {
   ;; my AppsKey modifier down, so we don't want that switching programs
   ;; ^!+Tab:: Send {Tab}
 
-  #f1:: Send {numpadAdd}
+  #F1:: Send {numpadAdd}
   #q:: Send {numpad7}
   #w:: Send {numpad8}
+  #i:: Send {numpad8}
   #e:: Send {numpad9}
 
   #a:: Send {numpad4}
+  #j:: Send {numpad4}
   #s:: Send {numpad2}
+  #k:: Send {numpad2}
   #d:: Send {numpad6}
+  #l:: Send {numpad6}
   #f:: Send {numpad0}
 
   #z:: Send {numpad1}
@@ -515,6 +525,9 @@ class FFKeyboardMode {
   #1:: SendRaw 
   #2:: SendRaw 
   #3:: SendRaw 
+  #4:: SendRaw 
+  #5:: SendRaw 
+  #6:: SendRaw 
   #n:: SendRaw ñ
   #=:: SendRaw ⇔
 #If
@@ -532,6 +545,11 @@ class FFKeyboardMode {
   s:: Send {numpad2}
   d:: Send {numpad6}
   f:: Send {numpad0}
+
+  i:: Send {numpad8}
+  j:: Send {numpad4}
+  k:: Send {numpad2}
+  l:: Send {numpad6}
 
   z:: Send {numpad1}
   x:: Send {numpadDot}
