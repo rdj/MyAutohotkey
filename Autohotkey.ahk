@@ -229,7 +229,9 @@ class RdjProgs {
 
     IsActive( name ) {
         local spec := this.ALL[name]
-        return IsObject(spec) && spec.exe != "" && WinActive(this.WinTarget(spec))
+        if (!IsObject(spec) || spec.exe == "")
+            return 0
+        return WinActive(this.WinTarget(spec))
     }
 
     RepositionAll() {
@@ -533,18 +535,13 @@ class FFKeyboardMode {
 
 #If WinActive( FFXIV_Launcher ) || WinActive( FFXIV_Launcher64 )
   `::
-    SetKeyDelay 0
-    SendRaw % FFPassword()
-    Send {Tab}
-    SendRaw % FFCode()
+    launcher := WinActive(FFXIV_Launcher)
+    FFLogin(launcher ? launcher : WinActive(FFXIV_Launcher64), true)
     Return
 #If
 
-#If progs.isActive( progs.XIV_LAUNCHER )
-  `::
-    SetKeyDelay 0
-    SendRaw % FFCode()
-    Return
+#If progs.IsActive( progs.XIV_LAUNCHER )
+  `:: FFLogin(progs.IsActive(progs.XIV_LAUNCHER))
 #If
 
 #If WinActive( FFXIV )

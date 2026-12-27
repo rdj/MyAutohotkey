@@ -38,18 +38,8 @@
 ;
 ; Then you can use the FFPassword() function to get your password.
 ;
-; Here's a full example. When the FFXIV Launcher is open, pressing `
-; (same key as ~) will quickly enter the password and then tab to the
-; next field. The idea is you can just hit `, enter your 6-digit
-; one-time code, and hit enter.
-;
-;   #If WinActive( "ahk_exe ffxivlauncher.exe" )
-;     `::
-;       SetKeyDelay 0
-;       SendRaw % FFPassword()
-;       Send {Tab}
-;       Return
-;   #If
+; FFLogin takes the active launcher HWND and fills the one-time code.
+; Pass true as its second argument to fill the password first.
 ;
 ; I have only tested this on 64-bit Windows 10, but if I did it
 ; correctly it should work on any modern Windows.
@@ -132,4 +122,27 @@ FFCode() {
     } catch e {
         return
     }
+}
+
+FFLogin(hwnd, withPassword := false) {
+    if (!hwnd || !WinActive("ahk_id " hwnd))
+        return
+    code := FFCode()
+    if (code == "") {
+        TrayTip FFXIV, Could not get a six-digit code. Check the TOTP helper.
+        return
+    }
+    if (withPassword) {
+        if (!WinActive("ahk_id " hwnd))
+            return
+        password := FFPassword()
+        if (password == "" || !WinActive("ahk_id " hwnd))
+            return
+        SendInput {Raw}%password%
+        if (!WinActive("ahk_id " hwnd))
+            return
+        SendInput {Tab}
+    }
+    if (WinActive("ahk_id " hwnd))
+        SendInput {Raw}%code%
 }
