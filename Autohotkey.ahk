@@ -45,12 +45,8 @@ SetTitleMatchMode RegEx
 
 #NoEnv ; Don't create AHK vars for all env vars
 EnvGet AppData, APPDATA
-EnvGet AllUsersProfile, AllUsersProfile
-;ComSpec := A_ComSpec
 EnvGet LocalAppData, LocalAppData
-EnvGet ProgramData, ProgramData
 EnvGet ProgramFiles32, ProgramFiles(x86)
-EnvGet SystemRoot, SystemRoot
 EnvGet UserProfile, UserProfile
 
 Apex             := RdjExeTarget("r5apex.exe")
@@ -128,22 +124,15 @@ RdjExeTarget(exe) {
 class RdjProgs {
     ACT               := "act"
     APPLE_MUSIC       := "apple_music"
-    BLIZZARD          := "blizzard"
-    BLIZZARD_FRIENDS  := "blizzard_friends"
     CHAT_GPT          := "chatgpt"
-    CHATTY            := "chatty"
     CHROME            := "chrome"
     CODEX             := "codex"
-    CMD               := "cmd"
-    CMD_ADMIN         := "cmd_admin"
     DISCORD           := "discord"
     DROPBOX           := "dropbox"
     EMACS             := "emacs"
     FIREFOX           := "firefox"
     ONEPASSWORD       := "1password"
-    STEAM             := "steam"
     TEAMCRAFT         := "teamcraft"
-    TEAMCRAFT_OVERLAY := "teamcraft_overlay"
     TERMINAL          := "terminal"
     TERMINAL_ADMIN    := "terminal_admin"
     XIV_LAUNCHER      := "xivlauncher"
@@ -184,8 +173,6 @@ class RdjProgs {
         ;; Launch hotkeys only, no repositioning
         ;;
         this.ALL[this.EMACS] := { exe: "emacs.exe", runTarget: "%ProgramFiles%\Emacs\emacs-30.2\bin\runemacs.exe", hide: true }
-        this.ALL[this.CMD] := { title: "^(?!Administrator)", exe:"cmd.exe", path: "%SystemRoot%\system32\" }
-        this.ALL[this.CMD_ADMIN] := { title: "Administrator", exe:"cmd.exe", path: "%SystemRoot%\system32\", admin: true }
         this.ALL[this.DROPBOX] := { title: "Dropbox", exe: "Explorer.EXE", runTarget: "E:\Dropbox" }
         this.ALL[this.ONEPASSWORD] := { exe: "1Password.exe", runTarget: "shell:AppsFolder\Agilebits.1Password_amwd9z03whsfe!Agilebits.OnePassword" }
         this.ALL[this.TERMINAL] := { title: "^(?!Administrator)", exe:"WindowsTerminal.exe", runTarget: "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App" }
@@ -211,13 +198,6 @@ class RdjProgs {
 
         ;; Lower area
         this.ALL[this.DISCORD] := { exe: "Discord.exe", runTarget: "%AppData%\Microsoft\Windows\Start Menu\Programs\Discord Inc\Discord.lnk", monitor: 2, top: lowerTop }
-
-        ;; Disabled layouts
-        ; this.ALL[this.BLIZZARD] := { title: "Blizzard Battle[.]net", exe: "Battle.net.exe", runTarget: "%ProgramFiles32%\Battle.net\Battle.net Launcher.exe", monitor: 2, top: middleTop, h: middleHeight }
-        ; this.ALL[this.BLIZZARD_FRIENDS] := { title: "Friends", exe: "Battle.net.exe", monitor: 2, left: 1440 - 320, top: middleTop, w: 320, h: middleHeight }
-        ; this.ALL[this.CHATTY] := { exe: "Chatty.exe", title: "Chatty", path: "%ProgramFiles32%\Chatty\", monitor: 2, top: lowerTop }
-        ; this.ALL[this.STEAM] := { title: "Friends", exe: "steamwebhelper.exe", runTarget: "%ProgramFiles32%\Steam\Steam.exe", monitor: 2, top: middleTop, w: 320, h: middleHeight }
-        ; this.ALL[this.TEAMCRAFT_OVERLAY] := { title: "^FFXIV Teamcraft - Alarms overlay$", exe: "FFXIV Teamcraft.exe", monitor: 1, left: 1874, top: 0, w: 300, h: 240 }
     }
 
     IsActive( name ) {
@@ -378,16 +358,6 @@ class RdjProgs {
         }
         Transform runTarget, DeRef, %runTarget%
         return runTarget
-    }
-
-    SendTo( name, keys ) {
-        local spec := this.ALL[name]
-        if ( "" == spec ) {
-            return
-        }
-        if ( local hwnd := WinExist( this.WinTarget( spec ) ) ) {
-            ControlSend ,,%keys%,ahk_id %hwnd%
-        }
     }
 
     WinTarget( spec ) {
