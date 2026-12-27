@@ -157,6 +157,9 @@ class RdjProgs {
     ;; This is a mess, but AHK's version of line continutation is
     ;; pretty funky and ill-suited to formatting this reasonably
     __New() {
+        ;; Browser shortcuts only, no launcher or layout.
+        this.ALL[this.CHROME] := { title: "^(?!FFXIV Crafting Optimizer)", exe: "chrome.exe" }
+
         ;;
         ;; Launch hotkeys only, no repositioning
         ;;
@@ -194,14 +197,14 @@ class RdjProgs {
         ;; Disabled layouts
         ; this.ALL[this.BLIZZARD] := { title: "Blizzard Battle[.]net", exe: "Battle.net.exe", runTarget: "%ProgramFiles32%\Battle.net\Battle.net Launcher.exe", monitor: 2, top: middleTop, h: middleHeight }
         ; this.ALL[this.BLIZZARD_FRIENDS] := { title: "Friends", exe: "Battle.net.exe", monitor: 2, left: 1440 - 320, top: middleTop, w: 320, h: middleHeight }
-        ; this.ALL[this.CHROME] := { title: "^(?!FFXIV Crafting Optimizer)", exe: "chrome.exe", path: "%ProgramFiles32%\Google\Chrome\Application\", monitor: 2, top: 0, h: middleTop }
         ; this.ALL[this.CHATTY] := { exe: "Chatty.exe", title: "Chatty", path: "%ProgramFiles32%\Chatty\", monitor: 2, top: lowerTop }
         ; this.ALL[this.STEAM] := { title: "Friends", exe: "steamwebhelper.exe", runTarget: "%ProgramFiles32%\Steam\Steam.exe", monitor: 2, top: middleTop, w: 320, h: middleHeight }
         ; this.ALL[this.TEAMCRAFT_OVERLAY] := { title: "^FFXIV Teamcraft - Alarms overlay$", exe: "FFXIV Teamcraft.exe", monitor: 1, left: 1874, top: 0, w: 300, h: 240 }
     }
 
     IsActive( name ) {
-        return WinActive( this.WinTarget( this.ALL[name] ) )
+        local spec := this.ALL[name]
+        return IsObject(spec) && spec.exe != "" && WinActive(this.WinTarget(spec))
     }
 
     RepositionAll() {
@@ -444,7 +447,7 @@ class FFKeyboardMode {
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 #If progs.IsActive( progs.CHROME ) || progs.IsActive( progs.FIREFOX )
-  ;; Disable back/forward mouse buttons in chrome
+  ;; Disable back/forward mouse buttons in browsers
   XButton1:: Return
   XButton2:: Return
 
