@@ -1,7 +1,7 @@
 ﻿;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;
 ;;; Autohotkey.ahk
-;;; Targets AutoHotkey v1.1.36+ Unicode
+;;; Targets 64-bit AutoHotkey v2
 ;;; Ryan D Johnson
 ;;;
 ;;; #Win ^Ctrl !Alt +Shift
@@ -23,72 +23,48 @@
 ;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;
-;;; BEGIN AUTO-EXECUTION
-;;;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-#Requires AutoHotkey v1.1.36 Unicode
-
+#Requires AutoHotkey v2.0 64-bit
 #Include ShellRun.ahk
+#Include FFPassword.ahk
 
-#KeyHistory 0
+KeyHistory(0)
+A_MenuMaskKey := "vkFFsc001" ; Default is Ctrl, which Emacs doesn't like
+SetTitleMatchMode("RegEx")
+SendMode("Event") ; Preserve v1 key timing, especially in games.
 
-#MenuMaskKey vkFFsc001 ; Default is Ctrl, which Emacs doesn't like
-
-SetTitleMatchMode RegEx
-
-#NoEnv ; Read environment variables explicitly.
-EnvGet AppData, APPDATA
-EnvGet LocalAppData, LocalAppData
-EnvGet ProgramFiles32, ProgramFiles(x86)
-EnvGet UserProfile, UserProfile
+ProgramFiles32 := EnvGet("ProgramFiles(x86)")
+UserProfile := EnvGet("USERPROFILE")
 
 #Include Programs.ahk
 
-ffKeyboardMode := new FFKeyboardMode()
-progs := new RdjProgs()
+ffMode := FFKeyboardMode()
+progs := RdjProgs()
 progs.BindLaunchers()
-Menu Tray, Add, Check launch shortcuts, CheckLaunchers
+A_TrayMenu.Add("Check launch shortcuts", CheckLaunchers)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;
-;;; END AUTO-EXECUTION
-;;;
-;;; The return below ends startup. Hotkeys and menu items run on demand.
-;;;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-Return
-
-#Include FFPassword.ahk
-
-CheckLaunchers:
+CheckLaunchers(*) {
     problems := progs.LauncherProblems()
-    MsgBox 0, Launch shortcuts, % problems != "" ? problems : "All launch targets were found."
-    Return
-
-;; Keep this key in sync with #MenuMaskKey to suppress the Start menu
-;; when a game intercepts the Windows key.
-RdjDisableStartMenu() {
-    Send {Blind}{vkFFsc001}
+    MsgBox(problems != "" ? problems : "All launch targets were found.", "Launch shortcuts")
 }
 
-RdjModeWindow( title := "" ) {
-  if ( title != "" ) {
-    Progress B ZH0 Y0, %title%
-  }
-  else {
-    Progress off
-  }
+RdjDisableStartMenu() {
+    Send("{Blind}{" A_MenuMaskKey "}")
 }
 
 class FFKeyboardMode {
     IsNumpad := false
 
+    __New() {
+        this.indicator := Gui("+AlwaysOnTop -Caption +ToolWindow +E0x08000000")
+        this.indicator.AddText("Center w200", "NUMPAD MODE")
+    }
+
     Toggle() {
         this.IsNumpad := !this.IsNumpad
-        RdjModeWindow(this.IsNumpad ? "NUMPAD MODE" : "")
+        if this.IsNumpad
+            this.indicator.Show("NoActivate xCenter y0")
+        else
+            this.indicator.Hide()
     }
 }
 
@@ -97,22 +73,22 @@ class FFKeyboardMode {
 ;;; Universal hotkeys
 ;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-#If
+#HotIf
   vkFF::LCtrl
 
-  #F8:: Send {Media_Play_Pause}
-  #F10:: Send {Volume_Mute}
-  #F11:: Send {Volume_Down}
-  #F12:: Send {Volume_Up}
+  #F8:: Send("{Media_Play_Pause}")
+  #F10:: Send("{Volume_Mute}")
+  #F11:: Send("{Volume_Down}")
+  #F12:: Send("{Volume_Up}")
 
   #^0:: ShellRun( "powershell", "-ExecutionPolicy Bypass -File ./Scripts/Toggle-HDR.ps1", UserProfile, , 0 )
   #^r:: progs.RepositionAll()
 
-  #+e:: Edit
-  #+r:: Reload
+  #+e:: Edit()
+  #+r:: Reload()
   ;; Voicemeeter: restart audio engine
   #+v:: ShellRun( ProgramFiles32 . "\VB\Voicemeeter\voicemeeterpro_x64.exe", "-r", UserProfile, , 0 )
-#If
+#HotIf
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;
@@ -120,119 +96,123 @@ class FFKeyboardMode {
 ;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-#If progs.IsActive( progs.FIREFOX ) || WinActive("ahk_group RdjChromiumBrowsers")
+#HotIf progs.IsActive( progs.FIREFOX ) || WinActive("ahk_group RdjChromiumBrowsers")
   ;; Disable back/forward mouse buttons in browsers
-  XButton1:: Return
-  XButton2:: Return
+  XButton1:: return
+  XButton2:: return
 
   ;; Mac-style keybinds for cycling through browser tabs
-  !+[:: Send +^{Tab}
-  !+]:: Send ^{Tab}
-#If
+  !+[:: Send("+^{Tab}")
+  !+]:: Send("^{Tab}")
+#HotIf
 
 ;; Common Games
-#If WinActive("ahk_group RdjGames")
+#HotIf WinActive("ahk_group RdjGames")
 
   ~LWin:: RdjDisableStartMenu()
   ~RWin:: RdjDisableStartMenu()
   !Tab:: return ; disable alt-tab
 
-  *Down:: Send {Media_Play_Pause}
-  *Up:: Send {Media_Next}
+  *Down:: Send("{Media_Play_Pause}")
+  *Up:: Send("{Media_Next}")
 
-  #^k::
-    ; Focus may have changed since #If ran. Only target the checked game.
+  #^k:: {
+    ; Focus may have changed since #HotIf ran. Only target the checked game.
     gameHwnd := WinActive("ahk_group RdjGames")
-    if (gameHwnd) {
-        WinGet gamePid, PID, ahk_id %gameHwnd% ahk_group RdjGames
-        if (gamePid)
-            Process Close, %gamePid%
+    if gameHwnd {
+        try {
+            gamePid := WinGetPID("ahk_id " gameHwnd " ahk_group RdjGames")
+            if gamePid
+                ProcessClose(gamePid)
+        } catch TargetError {
+            ; The game closed before the shortcut could finish.
+        }
     }
-    Return
-#If
+  }
+#HotIf
 
-#If WinActive( FFXIV_Launcher ) || WinActive( FFXIV_Launcher64 )
-  `::
+#HotIf WinActive( FFXIV_Launcher ) || WinActive( FFXIV_Launcher64 )
+  `:: {
     launcher := WinActive(FFXIV_Launcher)
     FFLogin(launcher ? launcher : WinActive(FFXIV_Launcher64), true)
-    Return
-#If
+  }
+#HotIf
 
-#If progs.IsActive( progs.XIV_LAUNCHER )
+#HotIf progs.IsActive( progs.XIV_LAUNCHER )
   `:: FFLogin(progs.IsActive(progs.XIV_LAUNCHER))
-#If
+#HotIf
 
-#If WinActive( FFXIV )
+#HotIf WinActive( FFXIV )
   ~LWin:: RdjDisableStartMenu()
   ~RWin:: RdjDisableStartMenu()
 
-  #F1:: Send {numpadAdd}
-  #q:: Send {numpad7}
-  #w:: Send {numpad8}
-  #i:: Send {numpad8}
-  #e:: Send {numpad9}
+  #F1:: Send("{numpadAdd}")
+  #q:: Send("{numpad7}")
+  #w:: Send("{numpad8}")
+  #i:: Send("{numpad8}")
+  #e:: Send("{numpad9}")
 
-  #a:: Send {numpad4}
-  #j:: Send {numpad4}
-  #s:: Send {numpad2}
-  #k:: Send {numpad2}
-  #d:: Send {numpad6}
-  #l:: Send {numpad6}
-  #f:: Send {numpad0}
+  #a:: Send("{numpad4}")
+  #j:: Send("{numpad4}")
+  #s:: Send("{numpad2}")
+  #k:: Send("{numpad2}")
+  #d:: Send("{numpad6}")
+  #l:: Send("{numpad6}")
+  #f:: Send("{numpad0}")
 
-  #z:: Send {numpad1}
-  #x:: Send {numpadDot}
-  #c:: Send {numpad3}
-  #v:: Send {numpadMult}
+  #z:: Send("{numpad1}")
+  #x:: Send("{numpadDot}")
+  #c:: Send("{numpad3}")
+  #v:: Send("{numpadMult}")
 
-  #^q:: Send ^{numpad7}
-  #^w:: Send ^{numpad8}
-  #^e:: Send ^{numpad9}
+  #^q:: Send("^{numpad7}")
+  #^w:: Send("^{numpad8}")
+  #^e:: Send("^{numpad9}")
 
-  #^a:: Send ^{numpad4}
-  #^s:: Send ^{numpad2}
-  #^d:: Send ^{numpad6}
-  #^f:: Send {numpad0}
+  #^a:: Send("^{numpad4}")
+  #^s:: Send("^{numpad2}")
+  #^d:: Send("^{numpad6}")
+  #^f:: Send("{numpad0}")
 
-  #^z:: Send ^{numpad1}
-  #^x:: Send {numpadDot}
-  #^c:: Send ^{numpad3}
-  #^v:: Send {numpadMult}
+  #^z:: Send("^{numpad1}")
+  #^x:: Send("{numpadDot}")
+  #^c:: Send("^{numpad3}")
+  #^v:: Send("{numpadMult}")
 
-  #Down:: Send {Media_Play_Pause}
-  #Up:: Send {Media_Next}
+  #Down:: Send("{Media_Play_Pause}")
+  #Up:: Send("{Media_Next}")
 
-  #Space:: ffKeyboardMode.Toggle()
+  #Space:: ffMode.Toggle()
 
-  #1:: SendRaw 
-  #2:: SendRaw 
-  #3:: SendRaw 
-  #4:: SendRaw 
-  #5:: SendRaw 
-  #6:: SendRaw 
-  #n:: SendRaw ñ
-  #=:: SendRaw ⇔
-#If
+  #1:: SendText("")
+  #2:: SendText("")
+  #3:: SendText("")
+  #4:: SendText("")
+  #5:: SendText("")
+  #6:: SendText("")
+  #n:: SendText("ñ")
+  #=:: SendText("⇔")
+#HotIf
 
-#If WinActive( FFXIV ) && ffKeyboardMode.IsNumpad
-  q:: Send {numpad7}
-  w:: Send {numpad8}
-  e:: Send {numpad9}
+#HotIf WinActive( FFXIV ) && ffMode.IsNumpad
+  q:: Send("{numpad7}")
+  w:: Send("{numpad8}")
+  e:: Send("{numpad9}")
 
-  a:: Send {numpad4}
-  s:: Send {numpad2}
-  d:: Send {numpad6}
-  f:: Send {numpad0}
+  a:: Send("{numpad4}")
+  s:: Send("{numpad2}")
+  d:: Send("{numpad6}")
+  f:: Send("{numpad0}")
 
-  i:: Send {numpad8}
-  j:: Send {numpad4}
-  k:: Send {numpad2}
-  l:: Send {numpad6}
+  i:: Send("{numpad8}")
+  j:: Send("{numpad4}")
+  k:: Send("{numpad2}")
+  l:: Send("{numpad6}")
 
-  z:: Send {numpad1}
-  x:: Send {numpadDot}
-  c:: Send {numpad3}
-  v:: Send {numpadMult}
-#If
+  z:: Send("{numpad1}")
+  x:: Send("{numpadDot}")
+  c:: Send("{numpad3}")
+  v:: Send("{numpadMult}")
+#HotIf
 
-#include DisableOfficeKey.ahk
+#Include DisableOfficeKey.ahk

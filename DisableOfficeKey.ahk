@@ -4,42 +4,13 @@
 ;; To fix this, from an Administrator window:
 ;;    REG ADD HKCU\Software\Classes\ms-officeapp\Shell\Open\Command /t REG_SZ /d rundll32
 
-#^!+W::
-Send ^!+W
-return
-
-#^!+T::
-Send ^!+T
-return
-
-#^!+Y::
-Send ^!+Y
-return
-
-#^!+O::
-Send ^!+O
-return
-
-#^!+P::
-Send ^!+P
-return
-
-#^!+D::
-Send ^!+D
-return
-
-#^!+L::
-Send ^!+L
-return
-
-#^!+X::
-Send ^!+X
-return
-
-#^!+N::
-Send ^!+N
-return
-
-#^!+Space::
-Send ^!+Space
-return
+#^!+W:: Send("^!+W")
+#^!+T:: Send("^!+T")
+#^!+Y:: Send("^!+Y")
+#^!+O:: Send("^!+O")
+#^!+P:: Send("^!+P")
+#^!+D:: Send("^!+D")
+#^!+L:: Send("^!+L")
+#^!+X:: Send("^!+X")
+#^!+N:: Send("^!+N")
+#^!+Space:: Send("^!+Space")
