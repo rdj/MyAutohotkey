@@ -81,6 +81,8 @@ for _, game in [Pubg, Overwatch, Fortnite, Rainbow6, BlackOps4, Apex, Valorant] 
 
 ffKeyboardMode := new FFKeyboardMode()
 progs := new RdjProgs()
+progs.BindLaunchers()
+Menu Tray, Add, Check launch shortcuts, CheckLaunchers
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;
@@ -94,6 +96,11 @@ progs := new RdjProgs()
 Return
 
 #Include FFPassword.ahk
+
+CheckLaunchers:
+    problems := progs.LauncherProblems()
+    MsgBox 0, Launch shortcuts, % problems != "" ? problems : "All launch targets were found."
+    Return
 
 ;; When AHK intercepts a Win+? hotkey, it sends the value from
 ;; #MenuMaskKey (default Ctrl) to prevent the start menu from opening.
@@ -153,6 +160,15 @@ class RdjProgs {
     TERMINAL_ADMIN    := "terminal_admin"
     XIV_LAUNCHER      := "xivlauncher"
     ALL := {}
+    ; Only these entries get global launch shortcuts. Other apps can
+    ; still use window matching and layouts without a launch target.
+    launchers := { "#^1": this.ONEPASSWORD, "#^a": this.ACT
+                 , "#^c": this.TERMINAL, "#+c": this.TERMINAL_ADMIN
+                 , "#^d": this.DROPBOX, "#^e": this.EMACS
+                 , "#^g": this.CHAT_GPT, "#+f": this.TEAMCRAFT
+                 , "#^l": this.XIV_LAUNCHER, "#+p": this.APPLE_MUSIC
+                 , "#^q": this.ACT, "#^s": this.DISCORD
+                 , "#^u": this.FIREFOX, "#^x": this.CODEX }
 
     ;; To run a Windows Store app you need a special runTarget value
     ;; which looks like:
@@ -298,7 +314,42 @@ class RdjProgs {
         }
     }
 
-    RunOrActivate( name ) {
+    BindLaunchers() {
+        for key, name in this.launchers {
+            callback := ObjBindMethod(this, "RunOrActivate", name)
+            Hotkey %key%, % callback
+        }
+    }
+
+    LauncherProblems() {
+        local problems := "", apps, target, key, name, spec
+        local prefix := "shell:AppsFolder\"
+        for key, name in this.launchers {
+            spec := this.ALL[name]
+            if (!IsObject(spec) || spec.exe == "") {
+                problems .= key . " (" . name . ") has no program definition.`n"
+                continue
+            }
+            target := this.RunTarget(spec)
+            if (InStr(target, prefix) == 1) {
+                try {
+                    if (!apps)
+                        apps := ComObjCreate("Shell.Application").NameSpace("shell:AppsFolder")
+                    if (apps.ParseName(SubStr(target, StrLen(prefix) + 1)))
+                        continue
+                } catch e {
+                    problems .= key . " could not check " . target . "`n"
+                    continue
+                }
+            } else if (FileExist(target)) {
+                continue
+            }
+            problems .= key . " (" . name . ") missing " . target . "`n"
+        }
+        return problems
+    }
+
+    RunOrActivate( name, hotkey := "" ) {
         local spec := this.ALL[name]
         if ( "" == spec ) {
             return
@@ -422,22 +473,7 @@ class FFKeyboardMode {
   ;;#PgDn:: spotifyKey("^{Down}")
 
   #^0:: ShellRun( "powershell", "-ExecutionPolicy Bypass -File ./Scripts/Toggle-HDR.ps1", UserProfile, , 0 )
-  #^1:: progs.RunOrActivate( progs.ONEPASSWORD )
-  #^a:: progs.RunOrActivate( progs.ACT )
-  #^c:: progs.RunOrActivate( progs.TERMINAL )
-  #+c:: progs.RunOrActivate( progs.TERMINAL_ADMIN )
-  #^d:: progs.RunOrActivate( progs.DROPBOX )
-  #^e:: progs.RunOrActivate( progs.EMACS )
-  #^g:: progs.RunOrActivate( progs.CHAT_GPT )
-  #+f:: progs.RunOrActivate( progs.TEAMCRAFT )
-  #^l:: progs.RunOrActivate( progs.XIV_LAUNCHER )
-  #+p:: progs.RunOrActivate( progs.APPLE_MUSIC )
-  #^q:: progs.RunOrActivate( progs.ACT )
   #^r:: progs.RepositionAll()
-  #^s:: progs.RunOrActivate( progs.DISCORD )
-  ;;#^t:: progs.RunOrActivate( progs.STEAM )
-  #^u:: progs.RunOrActivate( progs.FIREFOX )
-  #^x:: progs.RunOrActivate( progs.CODEX )
 
   #+e:: Edit
   #+r:: Reload
