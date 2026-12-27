@@ -109,14 +109,6 @@ RdjModeWindow( title := "" ) {
   }
 }
 
-RdjIndexOf( ByRef a, needle ) {
-    for i, val in a {
-        if ( val == needle ) {
-            return i
-        }
-    }
-}
-
 ; In RegEx mode ahk_exe matches the full path. Match the literal basename.
 RdjExeTarget(exe) {
     return "ahk_exe i)\\\Q" . exe . "\E$"
@@ -374,39 +366,11 @@ class RdjProgs {
 }
 
 class FFKeyboardMode {
-    static MODE_DEFAULT := ""
-    static MODE_NUMPAD := "NUMPAD"
-    static ALL_MODES := [ FFKeyboardMode.MODE_DEFAULT, FFKeyboardMode.MODE_NUMPAD ]
+    IsNumpad := false
 
-    _currentMode := FFKeyboardMode.MODE_DEFAULT
-    CurrentMode[] {
-        get {
-            return this._currentMode
-        }
-    }
-
-    IsDefault[] {
-        get {
-            return this._currentMode == FFKeyboardMode.MODE_DEFAULT
-        }
-    }
-
-    IsNumpad[] {
-        get {
-            return this._currentMode == FFKeyboardMode.MODE_NUMPAD
-        }
-    }
-
-    Cycle() {
-        local currentModeIndex := RdjIndexOf( FFKeyboardMode.ALL_MODES, this._currentMode )
-        local nextIndex := Mod( currentModeIndex, FFKeyboardMode.ALL_MODES.Length() ) + 1
-        this._currentMode := FFKeyboardMode.ALL_MODES[nextIndex]
-        if ( this.IsDefault ) {
-            RdjModeWindow()
-        }
-        else {
-            RdjModeWindow( this.CurrentMode . " MODE" )
-        }
+    Toggle() {
+        this.IsNumpad := !this.IsNumpad
+        RdjModeWindow(this.IsNumpad ? "NUMPAD MODE" : "")
     }
 }
 
@@ -550,7 +514,7 @@ class FFKeyboardMode {
   #Up:: Send {Media_Next}
   ;; #Right:: Send !{F2} ; Mutes in-game audio
 
-  #Space:: ffKeyboardMode.Cycle()
+  #Space:: ffKeyboardMode.Toggle()
 
   #1:: SendRaw 
   #2:: SendRaw 
