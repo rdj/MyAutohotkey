@@ -136,7 +136,6 @@ class RdjProgs {
     ; Only these entries get global launch shortcuts. Other apps can
     ; still use window matching and layouts without a launch target.
     launchers := { "#^1": this.ONEPASSWORD
-                 , "#^a": this.ACT
                  , "#^c": this.TERMINAL
                  , "#+c": this.TERMINAL_ADMIN
                  , "#^d": this.DROPBOX
