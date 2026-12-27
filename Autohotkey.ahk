@@ -33,17 +33,7 @@
 
 #Requires AutoHotkey v1.1.36 Unicode
 
-;; Run this script elevated so it can control elevated windows
-;#Include Elevate.ahk
-;Elevate()
-
-;; I've gone to considerable effort to remove the requirement to run
-;; FFXIV mod stuff as administrator, so I'm going to stop running AHK
-;; elevated. That does mean that it won't be able to switch to terminal
-;; windows that are elevated, but that seems like a fine tradeoff.
-
 #Include ShellRun.ahk
-;;#Include Spotify.ahk
 
 #KeyHistory 0
 ;;#KeyHistory 100
@@ -150,9 +140,7 @@ class RdjProgs {
     DROPBOX           := "dropbox"
     EMACS             := "emacs"
     FIREFOX           := "firefox"
-    OBS               := "obs"
     ONEPASSWORD       := "1password"
-    SPOTIFY           := "spotify"
     STEAM             := "steam"
     TEAMCRAFT         := "teamcraft"
     TEAMCRAFT_OVERLAY := "teamcraft_overlay"
@@ -219,9 +207,7 @@ class RdjProgs {
         this.ALL[this.APPLE_MUSIC] := { title: "Apple Music", exe: "AppleMusic.exe", runTarget: "shell:AppsFolder\AppleInc.AppleMusicWin_nzyj5cx40ttqa!App", monitor: 2, top: middleTop, h: middleHeight }
         this.ALL[this.CHAT_GPT] := { exe: "ChatGPT Classic.exe", runTarget: "shell:AppsFolder\OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0!ChatGPT", monitor: 2, top: middleTop, h: middleHeight }
         this.ALL[this.CODEX] := { exe: "ChatGPT.exe", runTarget: "shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App", monitor: 2, top: middleTop, h: middleHeight }
-        this.ALL[this.SPOTIFY] := { title: "^.", exe: "Spotify.exe", monitor: 2, top: middleTop, h: middleHeight }
         this.ALL[this.TEAMCRAFT] := { title: "^(?!FFXIV Teamcraft - Alarms overlay)", exe: "FFXIV Teamcraft.exe", path: "%LocalAppData%\ffxiv-teamcraft\", monitor: 2, top: middleTop, h: middleHeight }
-        this.ALL[this.OBS] := { exe: "obs64.exe", monitor: 2, top: 985, h: 500 }
 
         ;; Lower area
         this.ALL[this.DISCORD] := { exe: "Discord.exe", runTarget: "%AppData%\Microsoft\Windows\Start Menu\Programs\Discord Inc\Discord.lnk", monitor: 2, top: lowerTop }
@@ -478,8 +464,6 @@ class FFKeyboardMode {
   #F10:: Send {Volume_Mute}
   #F11:: Send {Volume_Down}
   #F12:: Send {Volume_Up}
-  ;;#PgUp:: spotifyKey("^{Up}")
-  ;;#PgDn:: spotifyKey("^{Down}")
 
   #^0:: ShellRun( "powershell", "-ExecutionPolicy Bypass -File ./Scripts/Toggle-HDR.ps1", UserProfile, , 0 )
   #^r:: progs.RepositionAll()
