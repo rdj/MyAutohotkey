@@ -75,6 +75,10 @@ Rainbow6         := RdjExeTarget("RainbowSix.exe")
 Valorant         := RdjExeTarget("VALORANT-Win64-Shipping.exe")
 Witcher3         := RdjExeTarget("witcher3.exe")
 
+for _, game in [Pubg, Overwatch, Fortnite, Rainbow6, BlackOps4, Apex, Valorant] {
+    GroupAdd RdjGames, %game%
+}
+
 ffKeyboardMode := new FFKeyboardMode()
 progs := new RdjProgs()
 
@@ -458,13 +462,7 @@ class FFKeyboardMode {
 #If
 
 ;; Common Games
-#If WinActive( Pubg )
- || WinActive( Overwatch )
- || WinActive( Fortnite )
- || WinActive( Rainbow6 )
- || WinActive( BlackOps4 )
- || WinActive( Apex )
- || WinActive( Valorant )
+#If WinActive("ahk_group RdjGames")
 
   ~LWin:: RdjDisableStartMenu()
   ~RWin:: RdjDisableStartMenu()
@@ -474,11 +472,13 @@ class FFKeyboardMode {
   *Up:: Send {Media_Next}
 
   #^k::
-    ;; This use to just be
-    ;;   WinKill A
-    ;; But for some reason that stopped working
-    WinGet active_pid, PID, A
-    Process Close, %active_pid%
+    ; Focus may have changed since #If ran. Only target the checked game.
+    gameHwnd := WinActive("ahk_group RdjGames")
+    if (gameHwnd) {
+        WinGet gamePid, PID, ahk_id %gameHwnd% ahk_group RdjGames
+        if (gamePid)
+            Process Close, %gamePid%
+    }
     Return
 #If
 
