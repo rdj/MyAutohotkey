@@ -1,7 +1,7 @@
 ﻿;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;
 ;;; Autohotkey.ahk
-;;; Targets Autohotkey v1.1.28.02+
+;;; Targets AutoHotkey v1.1.36+ Unicode
 ;;; Ryan D Johnson
 ;;;
 ;;; #Win ^Ctrl !Alt +Shift
@@ -30,6 +30,8 @@
 ;;; BEGIN AUTO-EXECUTION
 ;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+#Requires AutoHotkey v1.1.36 Unicode
 
 ;; Run this script elevated so it can control elevated windows
 ;#Include Elevate.ahk
