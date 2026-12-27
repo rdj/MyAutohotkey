@@ -88,13 +88,8 @@
 ; #define CRED_TYPE_GENERIC               1
 
 FFPassword() {
-    local static password := ""
-    if ( "" != password ) {
-        return password
-    }
-
-    local pCred := 0
-    local ret := DllCall( "ADVAPI32\CredReadW", "WStr", "ffxiv", "UInt", 1, "UInt", 0, "Ptr*", pCred, "Int" )
+    pCred := 0
+    ret := DllCall( "ADVAPI32\CredReadW", "WStr", "ffxiv", "UInt", 1, "UInt", 0, "Ptr*", pCred, "Int" )
     if ( 0 != ErrorLevel ) {
         MsgBox % "DllCall error invoking CredReadW: " . ErrorLevel
         return
@@ -104,21 +99,15 @@ FFPassword() {
         return
     }
 
-    local credentialBlobSizeOffset := 16 + 2*A_PtrSize
-    local pCredentialBlobOffset    := 16 + 3*A_PtrSize
-
-    local credentialBlobSize := NumGet( pCred + credentialBlobSizeOffset, "UInt" )
-    local pCredentialBlob    := NumGet( pCred + pCredentialBlobOffset,    "Ptr" )
-
-    password := StrGet( pCredentialBlob, credentialBlobSize / 2, "UTF-16" )
-
-    DllCall( "ADVAPI32\CredFree", "Ptr", pCred )
-    if ( 0 != ErrorLevel ) {
-        MsgBox % "DllCall error invoking CredFree: " . ErrorLevel
-        return
+    try {
+        size := NumGet(pCred + 0, 16 + 2*A_PtrSize, "UInt")
+        blob := NumGet(pCred + 0, 16 + 3*A_PtrSize, "Ptr")
+        if (!blob || !size || Mod(size, 2))
+            return
+        return StrGet(blob, size // 2, "UTF-16")
+    } finally {
+        DllCall("ADVAPI32\CredFree", "Ptr", pCred)
     }
-
-    return password
 }
 
 FFCode() {
