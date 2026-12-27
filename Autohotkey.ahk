@@ -61,6 +61,11 @@ for _, game in [Pubg, Overwatch, Fortnite, Rainbow6, Apex, Valorant] {
     GroupAdd RdjGames, %game%
 }
 
+; Match Chromium builds using either executable name, plus Brave.
+for _, browser in ["chrome.exe", "chromium.exe", "brave.exe"] {
+    GroupAdd RdjChromiumBrowsers, % RdjExeTarget(browser)
+}
+
 ffKeyboardMode := new FFKeyboardMode()
 progs := new RdjProgs()
 progs.BindLaunchers()
@@ -121,7 +126,6 @@ class RdjProgs {
     ACT               := "act"
     APPLE_MUSIC       := "apple_music"
     CHAT_GPT          := "chatgpt"
-    CHROME            := "chrome"
     CODEX             := "codex"
     DISCORD           := "discord"
     DROPBOX           := "dropbox"
@@ -161,9 +165,6 @@ class RdjProgs {
     ;; This is a mess, but AHK's version of line continutation is
     ;; pretty funky and ill-suited to formatting this reasonably
     __New() {
-        ;; Browser shortcuts only, no launcher or layout.
-        this.ALL[this.CHROME] := { title: "^(?!FFXIV Crafting Optimizer)", exe: "chrome.exe" }
-
         ;;
         ;; Launch hotkeys only, no repositioning
         ;;
@@ -445,7 +446,7 @@ class FFKeyboardMode {
 ;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-#If progs.IsActive( progs.CHROME ) || progs.IsActive( progs.FIREFOX )
+#If progs.IsActive( progs.FIREFOX ) || WinActive("ahk_group RdjChromiumBrowsers")
   ;; Disable back/forward mouse buttons in browsers
   XButton1:: Return
   XButton2:: Return
