@@ -166,7 +166,7 @@ class RdjProgs {
         this.ALL[this.EMACS] := { exe: "emacs.exe", runTarget: "%ProgramFiles%\Emacs\emacs-30.2\bin\runemacs.exe", hide: true }
         this.ALL[this.CMD] := { title: "^(?!Administrator)", exe:"cmd.exe", path: "%SystemRoot%\system32\" }
         this.ALL[this.CMD_ADMIN] := { title: "Administrator", exe:"cmd.exe", path: "%SystemRoot%\system32\", admin: true }
-        this.ALL[this.DROPBOX] := { title: "Dropbox", exe: "Explorer.EXE", runTarget: "%UserProfile%\Dropbox" }
+        this.ALL[this.DROPBOX] := { title: "Dropbox", exe: "Explorer.EXE", runTarget: "E:\Dropbox" }
         this.ALL[this.ONEPASSWORD] := { exe: "1Password.exe", runTarget: "shell:AppsFolder\Agilebits.1Password_amwd9z03whsfe!Agilebits.OnePassword" }
         this.ALL[this.TERMINAL] := { title: "^(?!Administrator)", exe:"WindowsTerminal.exe", runTarget: "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App" }
         this.ALL[this.TERMINAL_ADMIN] := { title: "^Administrator", exe:"WindowsTerminal.exe", runTarget: "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App", admin: true }
