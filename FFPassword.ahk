@@ -189,7 +189,17 @@ FFLogin(hwnd, withPassword := false) {
         if (!WinActive("ahk_id " hwnd))
             return
         SendInput {Tab}
+        if (WinActive("ahk_id " hwnd))
+            SendInput {Raw}%code%
+        return
     }
-    if (WinActive("ahk_id " hwnd))
-        SendInput {Raw}%code%
+
+    ; Keep XIVLauncher's original event-based input and yield between digits.
+    SetKeyDelay 0
+    Loop Parse, code
+    {
+        if (!WinActive("ahk_id " hwnd))
+            return
+        SendRaw %A_LoopField%
+    }
 }
