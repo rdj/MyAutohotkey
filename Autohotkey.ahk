@@ -302,27 +302,20 @@ class RdjProgs {
     }
 
     RunOrActivate( name, hotkey := "" ) {
-        local spec := this.ALL[name]
-        if ( "" == spec ) {
+        global UserProfile
+        spec := this.ALL[name]
+        if (!IsObject(spec) || spec.exe == "")
+            return
+
+        hwnd := WinExist(this.WinTarget(spec))
+        if (hwnd) {
+            WinActivate ahk_id %hwnd%
             return
         }
-        if ( local hwnd := WinExist( this.WinTarget( spec ) ) ) {
-            WinActivate ahk_id %hwnd%
-        }
-        else {
-            ; nShowCmd values are documented here:
-            ; https://docs.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shellexecutea
-            local nShowCmd := 1 ; SW_SHOWNORMAL
-            if ( spec.hide ) {
-                nShowCmd := 0 ; SW_HIDE
-            }
-            local operation
-            if ( spec.admin ) {
-                operation := "runas"
-            }
-            ; Launch through Explorer. Only admin entries request elevation.
-            ShellRun( this.RunTarget( spec ), , UserProfile, operation, nShowCmd )
-        }
+
+        verb := spec.admin ? "runas" : ""
+        show := spec.hide ? 0 : 1 ; SW_HIDE or SW_SHOWNORMAL
+        ShellRun(this.RunTarget(spec), , UserProfile, verb, show)
     }
 
     RunTarget( spec ) {
