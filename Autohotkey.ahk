@@ -143,11 +143,6 @@ class RdjProgs {
     XIV_LAUNCHER      := "xivlauncher"
     ALL := {}
 
-    ; Chrome's window is inset compared to its window system position
-    CHROME_OFFSET_X := -8
-    CHROME_OFFSET_W := 15
-    CHROME_OFFSET_H := 8
-
     ;; To run a Windows Store app you need a special runTarget value
     ;; which looks like:
     ;;
@@ -172,35 +167,35 @@ class RdjProgs {
         this.ALL[this.TERMINAL_ADMIN] := { title: "^Administrator", exe:"WindowsTerminal.exe", runTarget: "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App", admin: true }
         this.ALL[this.XIV_LAUNCHER] := { exe: "XIVLauncher.exe", path: "%LocalAppData%\XIVLauncher\" }
 
-        ;;
-        ;; Repositioning: Primary 3840x2160 @150%, Secondary 1440x2560 @100%
-        ;;
-        ;; The x/y/w/h entries use AHK's system DPI and include invisible
-        ;; resize borders. At 150% the secondary appears as 2160x3840.
-        ;;
+        ;; Visible bounds in physical pixels relative to the monitor work area.
+        ;; left defaults to zero. Omit w or h to fill to the right or bottom edge.
+        ;; Monitor 2 is the 1440x2560 portrait display.
+        middleTop := 1072
+        lowerTop := 1803
+        middleHeight := lowerTop - middleTop
 
         ;; Top area
-        this.ALL[this.FIREFOX] := { title: "ahk_class MozillaWindowClass", exe: "firefox.exe", path: "%ProgramFiles%\Mozilla Firefox\", x: -2160 -11, y: 0, w: 2160 + 18, h: 1080 }
+        this.ALL[this.FIREFOX] := { title: "ahk_class MozillaWindowClass", exe: "firefox.exe", path: "%ProgramFiles%\Mozilla Firefox\", monitor: 2, top: 0, h: middleTop }
 
         ;; Middle area
-        this.ALL[this.ACT] := { title: "^Advanced Combat Tracker", exe: "Advanced Combat Tracker.exe", path: "%ProgramFiles32%\Advanced Combat Tracker\", x: -2160 - 9, y: 1080 * 1.5 - 10, w: 2160 + 18, h: 1100 +6 }
-        this.ALL[this.APPLE_MUSIC] := { title: "Apple Music", exe: "AppleMusic.exe", runTarget: "shell:AppsFolder\AppleInc.AppleMusicWin_nzyj5cx40ttqa!App", x: -2160 - 10, y: 1080 * 1.5 - 12, w: 2160 + 16, h: 202 }
-        this.ALL[this.CHAT_GPT] := { exe: "ChatGPT Classic.exe", runTarget: "shell:AppsFolder\OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0!ChatGPT", x: -2160 -10, y: 1080 * 1.5 - 12, w: 2160 + 16, h: 202 }
-        this.ALL[this.CODEX] := { exe: "ChatGPT.exe", runTarget: "shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App", x: -2160, y: 1080 * 1.5 - 12, w: 2160, h: 1100 }
-        this.ALL[this.SPOTIFY] := { title: "^.", exe: "Spotify.exe", path: "C:\Users\ryan\AppData\Roaming\Spotify\", x: -2160, y: 1080 * 1.5 - 12, w: 2160, h: 1100 }
-        this.ALL[this.OBS] := { exe: "obs64.exe", runTarget: "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\OBS Studio\OBS Studio (64bit).lnk", x: -2160 -8, y: 1490 -12, w: 2160 +14, h: 760 }
-        this.ALL[this.TEAMCRAFT] := { title: "^(?!FFXIV Teamcraft - Alarms overlay)", exe: "FFXIV Teamcraft.exe", path: "%LocalAppData%\ffxiv-teamcraft\", x: -2160 -10, y: 1080 * 1.5 - 12, w: 2160 + 16, h: 202 }
+        this.ALL[this.ACT] := { title: "^Advanced Combat Tracker", exe: "Advanced Combat Tracker.exe", path: "%ProgramFiles32%\Advanced Combat Tracker\", monitor: 2, top: middleTop, h: middleHeight }
+        this.ALL[this.APPLE_MUSIC] := { title: "Apple Music", exe: "AppleMusic.exe", runTarget: "shell:AppsFolder\AppleInc.AppleMusicWin_nzyj5cx40ttqa!App", monitor: 2, top: middleTop, h: middleHeight }
+        this.ALL[this.CHAT_GPT] := { exe: "ChatGPT Classic.exe", runTarget: "shell:AppsFolder\OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0!ChatGPT", monitor: 2, top: middleTop, h: middleHeight }
+        this.ALL[this.CODEX] := { exe: "ChatGPT.exe", runTarget: "shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App", monitor: 2, top: middleTop, h: middleHeight }
+        this.ALL[this.SPOTIFY] := { title: "^.", exe: "Spotify.exe", path: "C:\Users\ryan\AppData\Roaming\Spotify\", monitor: 2, top: middleTop, h: middleHeight }
+        this.ALL[this.TEAMCRAFT] := { title: "^(?!FFXIV Teamcraft - Alarms overlay)", exe: "FFXIV Teamcraft.exe", path: "%LocalAppData%\ffxiv-teamcraft\", monitor: 2, top: middleTop, h: middleHeight }
+        this.ALL[this.OBS] := { exe: "obs64.exe", runTarget: "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\OBS Studio\OBS Studio (64bit).lnk", monitor: 2, top: 985, h: 500 }
 
-        ;; Lower area: visible top in physical pixels from the work area.
-        ;; Set h for a fixed visible height, or omit it to fill down to the taskbar.
-        this.ALL[this.DISCORD] := { exe: "Discord.exe", runTarget: "%AppData%\Microsoft\Windows\Start Menu\Programs\Discord Inc\Discord.lnk", monitor: 2, top: 1803 }
+        ;; Lower area
+        this.ALL[this.DISCORD] := { exe: "Discord.exe", runTarget: "%AppData%\Microsoft\Windows\Start Menu\Programs\Discord Inc\Discord.lnk", monitor: 2, top: lowerTop }
 
-        ; this.ALL[this.BLIZZARD] := { title: "Blizzard Battle[.]net", exe: "Battle.net.exe", runTarget: "%ProgramFiles32%\Battle.net\Battle.net Launcher.exe", x: -1080, y: 743, w: 1080, h: 637 }
-        ; this.ALL[this.BLIZZARD_FRIENDS] := { title: "Friends", exe: "Battle.net.exe", x: -320, y: 743, w: 320, h: 637 }
-        ; this.ALL[this.CHROME] := { title: "^(?!FFXIV Crafting Optimizer)", exe: "chrome.exe", path: "%ProgramFiles32%\Google\Chrome\Application\", x: ( -1080 + this.CHROME_OFFSET_X ), y: 0, w: ( 1080 + this.CHROME_OFFSET_W ), h: ( 300 + 743 + this.CHROME_OFFSET_H ) } ; Chrome has like a phantom window that it insets the client window in
-        ; this.ALL[this.CHATTY] := { exe: "Chatty.exe", title: "Chatty", path: "%ProgramFiles32%\Chatty\", x: -1080, y: 1380, w: 1080, h: 500 }
-        ; this.ALL[this.STEAM] := { title: "Friends", exe: "steamwebhelper.exe", runTarget: "%ProgramFiles32%\Steam\Steam.exe", x: -1080, y: 743, w: 320, h: 637 }
-        ; this.ALL[this.TEAMCRAFT_OVERLAY] := { title: "^FFXIV Teamcraft - Alarms overlay$", exe: "FFXIV Teamcraft.exe", x: 1874 + this.CHROME_OFFSET_X, y: 0, w: 300 + this.CHROME_OFFSET_W, h: 240 + this.CHROME_OFFSET_H }
+        ;; Disabled layouts
+        ; this.ALL[this.BLIZZARD] := { title: "Blizzard Battle[.]net", exe: "Battle.net.exe", runTarget: "%ProgramFiles32%\Battle.net\Battle.net Launcher.exe", monitor: 2, top: middleTop, h: middleHeight }
+        ; this.ALL[this.BLIZZARD_FRIENDS] := { title: "Friends", exe: "Battle.net.exe", monitor: 2, left: 1440 - 320, top: middleTop, w: 320, h: middleHeight }
+        ; this.ALL[this.CHROME] := { title: "^(?!FFXIV Crafting Optimizer)", exe: "chrome.exe", path: "%ProgramFiles32%\Google\Chrome\Application\", monitor: 2, top: 0, h: middleTop }
+        ; this.ALL[this.CHATTY] := { exe: "Chatty.exe", title: "Chatty", path: "%ProgramFiles32%\Chatty\", monitor: 2, top: lowerTop }
+        ; this.ALL[this.STEAM] := { title: "Friends", exe: "steamwebhelper.exe", runTarget: "%ProgramFiles32%\Steam\Steam.exe", monitor: 2, top: middleTop, w: 320, h: middleHeight }
+        ; this.ALL[this.TEAMCRAFT_OVERLAY] := { title: "^FFXIV Teamcraft - Alarms overlay$", exe: "FFXIV Teamcraft.exe", monitor: 1, left: 1874, top: 0, w: 300, h: 240 }
     }
 
     IsActive( name ) {
@@ -208,22 +203,11 @@ class RdjProgs {
     }
 
     RepositionAll() {
-        local foo
         for name, spec in this.ALL {
-            this.Reposition( spec )
+            if ( spec.monitor ) {
+                this.FitToWorkArea( spec )
+            }
         }
-    }
-
-    Reposition( spec ) {
-        local foo
-        if ( spec.monitor ) {
-            return this.FitToWorkArea( spec )
-        }
-        if ( "" == spec.x ) {
-            return
-        }
-        WinMove % this.WinTarget( spec ), , spec.x, spec.y, spec.w, spec.h
-        WinMove % this.WinTarget( spec ), , spec.x, spec.y, spec.w, spec.h
     }
 
     FitToWorkArea( spec ) {
@@ -237,7 +221,7 @@ class RdjProgs {
         }
 
         ; DWM reports physical pixels. Use the same units for SysGet,
-        ; WinGetPos and WinMove, then restore AHK's DPI context.
+        ; WinGetPos and SetWindowPos, then restore AHK's DPI context.
         local perMonitorAware := -3
         local previous := DllCall("User32\SetThreadDpiAwarenessContext", "Ptr", perMonitorAware, "Ptr")
         if ( !previous ) {
@@ -245,9 +229,18 @@ class RdjProgs {
         }
         try {
             SysGet area, MonitorWorkArea, % spec.monitor
-            areaTop += spec.top
-            if ( areaLeft == "" || areaTop >= areaBottom ) {
+            if ( areaLeft == "" ) {
                 return
+            }
+            if ( spec.left > 0 ) {
+                areaLeft += spec.left
+            }
+            areaTop += spec.top
+            if ( areaLeft >= areaRight || areaTop >= areaBottom ) {
+                return
+            }
+            if ( spec.w > 0 ) {
+                areaRight := Min(areaRight, areaLeft + spec.w)
             }
             if ( spec.h > 0 ) {
                 areaBottom := Min(areaBottom, areaTop + spec.h)
@@ -273,7 +266,18 @@ class RdjProgs {
                 y += areaTop - top
                 w += (areaRight - areaLeft) - (right - left)
                 h += (areaBottom - areaTop) - (bottom - top)
-                WinMove ahk_id %hwnd%, , x, y, w, h
+
+                ; When a border crosses a DPI boundary, Windows can rescale
+                ; a combined move and resize. Do them separately, keeping
+                ; the current Z order and focus (SWP_NOZORDER | SWP_NOACTIVATE).
+                flags := 0x0004 | 0x0010
+                DllCall("User32\SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", x, "Int", y
+                    , "Int", 0, "Int", 0, "UInt", flags | 0x0001) ; SWP_NOSIZE
+                DllCall("User32\SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", 0, "Int", 0
+                    , "Int", w, "Int", h, "UInt", flags | 0x0002) ; SWP_NOMOVE
+                if ( A_Index == 1 ) {
+                    Sleep 50
+                }
             }
         } finally {
             DllCall("User32\SetThreadDpiAwarenessContext", "Ptr", previous, "Ptr")
