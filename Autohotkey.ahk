@@ -162,13 +162,20 @@ class RdjProgs {
     ALL := {}
     ; Only these entries get global launch shortcuts. Other apps can
     ; still use window matching and layouts without a launch target.
-    launchers := { "#^1": this.ONEPASSWORD, "#^a": this.ACT
-                 , "#^c": this.TERMINAL, "#+c": this.TERMINAL_ADMIN
-                 , "#^d": this.DROPBOX, "#^e": this.EMACS
-                 , "#^g": this.CHAT_GPT, "#+f": this.TEAMCRAFT
-                 , "#^l": this.XIV_LAUNCHER, "#+p": this.APPLE_MUSIC
-                 , "#^q": this.ACT, "#^s": this.DISCORD
-                 , "#^u": this.FIREFOX, "#^x": this.CODEX }
+    launchers := { "#^1": this.ONEPASSWORD
+                 , "#^a": this.ACT
+                 , "#^c": this.TERMINAL
+                 , "#+c": this.TERMINAL_ADMIN
+                 , "#^d": this.DROPBOX
+                 , "#^e": this.EMACS
+                 , "#^g": this.CHAT_GPT
+                 , "#+f": this.TEAMCRAFT
+                 , "#^l": this.XIV_LAUNCHER
+                 , "#+p": this.APPLE_MUSIC
+                 , "#^q": this.ACT
+                 , "#^s": this.DISCORD
+                 , "#^u": this.FIREFOX
+                 , "#^x": this.CODEX }
 
     ;; To run a Windows Store app you need a special runTarget value
     ;; which looks like:
