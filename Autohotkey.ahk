@@ -376,8 +376,6 @@ class RdjProgs {
 class FFKeyboardMode {
     static MODE_DEFAULT := ""
     static MODE_NUMPAD := "NUMPAD"
-    static MODE_FISHING := "FISHING"
-;    static ALL_MODES := [ FFKeyboardMode.MODE_DEFAULT, FFKeyboardMode.MODE_NUMPAD, FFKeyboardMode.MODE_FISHING ]
     static ALL_MODES := [ FFKeyboardMode.MODE_DEFAULT, FFKeyboardMode.MODE_NUMPAD ]
 
     _currentMode := FFKeyboardMode.MODE_DEFAULT
@@ -390,12 +388,6 @@ class FFKeyboardMode {
     IsDefault[] {
         get {
             return this._currentMode == FFKeyboardMode.MODE_DEFAULT
-        }
-    }
-
-    IsFishing[] {
-        get {
-            return this._currentMode == FFKeyboardMode.MODE_FISHING
         }
     }
 
@@ -568,10 +560,6 @@ class FFKeyboardMode {
   #6:: SendRaw 
   #n:: SendRaw ñ
   #=:: SendRaw ⇔
-#If
-
-#If WinActive( FFXIV ) && ffKeyboardMode.IsFishing
-  Space:: Send 1
 #If
 
 #If WinActive( FFXIV ) && ffKeyboardMode.IsNumpad
