@@ -63,17 +63,17 @@ EnvGet ProgramFiles32, ProgramFiles(x86)
 EnvGet SystemRoot, SystemRoot
 EnvGet UserProfile, UserProfile
 
-Apex             := "ahk_exe r5apex.exe"
-BlackOps4        := "ahk_exe BlackOps4.exe"
-FFXIV            := "ahk_exe ffxiv_dx11.exe"
-FFXIV_Launcher   := "ahk_exe ffxivlauncher.exe"
-FFXIV_Launcher64 := "ahk_exe ffxivlauncher64.exe"
-Fortnite         := "ahk_exe FortniteClient-Win64-Shipping.exe"
-Overwatch        := "ahk_exe Overwatch.exe"
-Pubg             := "ahk_exe TslGame.exe"
-Rainbow6         := "ahk_exe RainbowSix.exe"
-Valorant         := "ahk_exe VALORANT-Win64-Shipping.exe"
-Witcher3         := "ahk_exe witcher3.exe"
+Apex             := RdjExeTarget("r5apex.exe")
+BlackOps4        := RdjExeTarget("BlackOps4.exe")
+FFXIV            := RdjExeTarget("ffxiv_dx11.exe")
+FFXIV_Launcher   := RdjExeTarget("ffxivlauncher.exe")
+FFXIV_Launcher64 := RdjExeTarget("ffxivlauncher64.exe")
+Fortnite         := RdjExeTarget("FortniteClient-Win64-Shipping.exe")
+Overwatch        := RdjExeTarget("Overwatch.exe")
+Pubg             := RdjExeTarget("TslGame.exe")
+Rainbow6         := RdjExeTarget("RainbowSix.exe")
+Valorant         := RdjExeTarget("VALORANT-Win64-Shipping.exe")
+Witcher3         := RdjExeTarget("witcher3.exe")
 
 ffKeyboardMode := new FFKeyboardMode()
 progs := new RdjProgs()
@@ -117,6 +117,11 @@ RdjIndexOf( ByRef a, needle ) {
             return i
         }
     }
+}
+
+; In RegEx mode ahk_exe matches the full path. Match the literal basename.
+RdjExeTarget(exe) {
+    return "ahk_exe i)\\\Q" . exe . "\E$"
 }
 
 class RdjProgs {
@@ -340,7 +345,7 @@ class RdjProgs {
         if ( "" != spec["title"] ) {
             target := spec["title"] . " "
         }
-        target := target . "ahk_exe " . spec["exe"]
+        target := target . RdjExeTarget(spec.exe)
         return target
     }
 
