@@ -187,9 +187,9 @@ class RdjProgs {
         this.ALL[this.APPLE_MUSIC] := { title: "Apple Music", exe: "AppleMusic.exe", runTarget: "shell:AppsFolder\AppleInc.AppleMusicWin_nzyj5cx40ttqa!App", monitor: 2, top: middleTop, h: middleHeight }
         this.ALL[this.CHAT_GPT] := { exe: "ChatGPT Classic.exe", runTarget: "shell:AppsFolder\OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0!ChatGPT", monitor: 2, top: middleTop, h: middleHeight }
         this.ALL[this.CODEX] := { exe: "ChatGPT.exe", runTarget: "shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App", monitor: 2, top: middleTop, h: middleHeight }
-        this.ALL[this.SPOTIFY] := { title: "^.", exe: "Spotify.exe", path: "C:\Users\ryan\AppData\Roaming\Spotify\", monitor: 2, top: middleTop, h: middleHeight }
+        this.ALL[this.SPOTIFY] := { title: "^.", exe: "Spotify.exe", monitor: 2, top: middleTop, h: middleHeight }
         this.ALL[this.TEAMCRAFT] := { title: "^(?!FFXIV Teamcraft - Alarms overlay)", exe: "FFXIV Teamcraft.exe", path: "%LocalAppData%\ffxiv-teamcraft\", monitor: 2, top: middleTop, h: middleHeight }
-        this.ALL[this.OBS] := { exe: "obs64.exe", runTarget: "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\OBS Studio\OBS Studio (64bit).lnk", monitor: 2, top: 985, h: 500 }
+        this.ALL[this.OBS] := { exe: "obs64.exe", monitor: 2, top: 985, h: 500 }
 
         ;; Lower area
         this.ALL[this.DISCORD] := { exe: "Discord.exe", runTarget: "%AppData%\Microsoft\Windows\Start Menu\Programs\Discord Inc\Discord.lnk", monitor: 2, top: lowerTop }
@@ -422,8 +422,6 @@ class FFKeyboardMode {
   #^g:: progs.RunOrActivate( progs.CHAT_GPT )
   #+f:: progs.RunOrActivate( progs.TEAMCRAFT )
   #^l:: progs.RunOrActivate( progs.XIV_LAUNCHER )
-  #^o:: progs.RunOrActivate( progs.OBS )
-  #^p:: progs.RunOrActivate( progs.SPOTIFY )
   #+p:: progs.RunOrActivate( progs.APPLE_MUSIC )
   #^q:: progs.RunOrActivate( progs.ACT )
   #^r:: progs.RepositionAll()
