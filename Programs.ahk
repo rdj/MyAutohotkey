@@ -82,23 +82,23 @@ class RdjProgs {
 
         ;; Visible bounds in physical pixels relative to the monitor work area.
         ;; left defaults to zero. Omit w or h to fill to the right or bottom edge.
-        ;; Monitor 2 is the 1440x2560 portrait display.
+        ;; A top offset opts the app into the portrait layout.
         middleTop := 1072
         lowerTop := 1803
         middleHeight := lowerTop - middleTop
 
         ;; Top area
-        this.ALL[this.FIREFOX] := { title: "ahk_class MozillaWindowClass", exe: "firefox.exe", path: A_ProgramFiles "\Mozilla Firefox\", monitor: 2, top: 0, h: middleTop }
+        this.ALL[this.FIREFOX] := { title: "ahk_class MozillaWindowClass", exe: "firefox.exe", path: A_ProgramFiles "\Mozilla Firefox\", top: 0, h: middleTop }
 
         ;; Middle area
-        this.ALL[this.ACT] := { title: "^Advanced Combat Tracker", exe: "Advanced Combat Tracker.exe", path: ProgramFiles32 "\Advanced Combat Tracker\", monitor: 2, top: middleTop, h: middleHeight }
-        this.ALL[this.APPLE_MUSIC] := { title: "Apple Music", exe: "AppleMusic.exe", runTarget: "shell:AppsFolder\AppleInc.AppleMusicWin_nzyj5cx40ttqa!App", monitor: 2, top: middleTop, h: middleHeight }
-        this.ALL[this.CHAT_GPT] := { exe: "ChatGPT Classic.exe", runTarget: "shell:AppsFolder\OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0!ChatGPT", monitor: 2, top: middleTop, h: middleHeight }
-        this.ALL[this.CODEX] := { exe: "ChatGPT.exe", runTarget: "shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App", monitor: 2, top: middleTop, h: middleHeight }
-        this.ALL[this.TEAMCRAFT] := { title: "^(?!FFXIV Teamcraft - Alarms overlay)", exe: "FFXIV Teamcraft.exe", path: localAppData "\ffxiv-teamcraft\", monitor: 2, top: middleTop, h: middleHeight }
+        this.ALL[this.ACT] := { title: "^Advanced Combat Tracker", exe: "Advanced Combat Tracker.exe", path: ProgramFiles32 "\Advanced Combat Tracker\", top: middleTop, h: middleHeight }
+        this.ALL[this.APPLE_MUSIC] := { title: "Apple Music", exe: "AppleMusic.exe", runTarget: "shell:AppsFolder\AppleInc.AppleMusicWin_nzyj5cx40ttqa!App", top: middleTop, h: middleHeight }
+        this.ALL[this.CHAT_GPT] := { exe: "ChatGPT Classic.exe", runTarget: "shell:AppsFolder\OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0!ChatGPT", top: middleTop, h: middleHeight }
+        this.ALL[this.CODEX] := { exe: "ChatGPT.exe", runTarget: "shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App", top: middleTop, h: middleHeight }
+        this.ALL[this.TEAMCRAFT] := { title: "^(?!FFXIV Teamcraft - Alarms overlay)", exe: "FFXIV Teamcraft.exe", path: localAppData "\ffxiv-teamcraft\", top: middleTop, h: middleHeight }
 
         ;; Lower area
-        this.ALL[this.DISCORD] := { exe: "Discord.exe", runTarget: A_AppData "\Microsoft\Windows\Start Menu\Programs\Discord Inc\Discord.lnk", monitor: 2, top: lowerTop }
+        this.ALL[this.DISCORD] := { exe: "Discord.exe", runTarget: A_AppData "\Microsoft\Windows\Start Menu\Programs\Discord Inc\Discord.lnk", top: lowerTop }
     }
 
     GetSpec(name) {
@@ -111,74 +111,115 @@ class RdjProgs {
         return spec ? WinActive(this.WinTarget(spec)) : 0
     }
 
-    RepositionAll() {
-        for name, spec in this.ALL {
-            if spec.HasOwnProp("monitor") {
-                try this.FitToWorkArea(spec)
-                catch TargetError
-                    continue ; Window closed while it was being positioned.
-            }
+    PortraitWorkArea() {
+        ; Monitor numbers can change on reconnect. Use full display bounds for
+        ; orientation and the taskbar-adjusted work area for placement.
+        portraits := []
+        preferred := []
+        Loop MonitorGetCount() {
+            MonitorGet(A_Index, &left, &top, &right, &bottom)
+            width := right - left
+            height := bottom - top
+            if height <= width
+                continue
+            portraits.Push(A_Index)
+            if width == 1440 && height == 2560
+                preferred.Push(A_Index)
         }
+
+        ; Only use the usual resolution to break a tie between portrait displays.
+        if portraits.Length == 1
+            monitor := portraits[1]
+        else if preferred.Length == 1
+            monitor := preferred[1]
+        else
+            return false
+
+        MonitorGetWorkArea(monitor, &left, &top, &right, &bottom)
+        return {left: left, top: top, right: right, bottom: bottom}
     }
 
-    FitToWorkArea(spec) {
-        hwnd := WinExist(this.WinTarget(spec))
-        if !hwnd || WinGetMinMax(hwnd) != 0 || spec.monitor > MonitorGetCount()
-            return
-
-        ; Use physical pixels for the work area and the visible DWM frame.
+    RepositionAll() {
+        ; Detect and position in the same physical pixels used by DWM.
         perMonitorAware := -3
         previous := DllCall("User32\SetThreadDpiAwarenessContext", "Ptr", perMonitorAware, "Ptr")
         if !previous
             return
 
         try {
-            MonitorGetWorkArea(spec.monitor, &areaLeft, &areaTop, &areaRight, &areaBottom)
-            if spec.HasOwnProp("left") && spec.left > 0
-                areaLeft += spec.left
-            areaTop += spec.top
-            if areaLeft >= areaRight || areaTop >= areaBottom
+            try area := this.PortraitWorkArea()
+            catch {
+                ; A display may have disconnected during enumeration.
+                TrayTip("Could not read the displays. Try Win+Ctrl+R again.", "Window layout")
                 return
-            if spec.HasOwnProp("w") && spec.w > 0
-                areaRight := Min(areaRight, areaLeft + spec.w)
-            if spec.HasOwnProp("h") && spec.h > 0
-                areaBottom := Min(areaBottom, areaTop + spec.h)
+            }
+            if !area {
+                TrayTip("Could not identify a single portrait display. Windows left in place.", "Window layout")
+                return
+            }
 
-            ; Moving between monitors can change the resize borders.
-            ; Measure again after the first move to correct for that.
-            frame := Buffer(16, 0)
-            Loop 2 {
-                WinGetPos(&x, &y, &w, &h, hwnd)
-                ; DWMWA_EXTENDED_FRAME_BOUNDS excludes invisible borders.
-                if ( DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", hwnd, "UInt", 9, "Ptr", frame, "UInt", 16) != 0 ) {
-                    return
-                }
-                left := NumGet(frame, 0, "Int")
-                top := NumGet(frame, 4, "Int")
-                right := NumGet(frame, 8, "Int")
-                bottom := NumGet(frame, 12, "Int")
-                if ( left == areaLeft && top == areaTop && right == areaRight && bottom == areaBottom ) {
-                    return
-                }
-                x += areaLeft - left
-                y += areaTop - top
-                w += (areaRight - areaLeft) - (right - left)
-                h += (areaBottom - areaTop) - (bottom - top)
-
-                ; When a border crosses a DPI boundary, Windows can rescale
-                ; a combined move and resize. Do them separately, keeping
-                ; the current Z order and focus (SWP_NOZORDER | SWP_NOACTIVATE).
-                flags := 0x0004 | 0x0010
-                DllCall("User32\SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", x, "Int", y
-                    , "Int", 0, "Int", 0, "UInt", flags | 0x0001) ; SWP_NOSIZE
-                DllCall("User32\SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", 0, "Int", 0
-                    , "Int", w, "Int", h, "UInt", flags | 0x0002) ; SWP_NOMOVE
-                if ( A_Index == 1 ) {
-                    Sleep(50)
-                }
+            for name, spec in this.ALL {
+                if !spec.HasOwnProp("top")
+                    continue
+                try this.FitToWorkArea(spec, area)
+                catch TargetError
+                    continue ; Window closed while it was being positioned.
             }
         } finally {
             DllCall("User32\SetThreadDpiAwarenessContext", "Ptr", previous, "Ptr")
+        }
+    }
+
+    FitToWorkArea(spec, area) {
+        hwnd := WinExist(this.WinTarget(spec))
+        if !hwnd || WinGetMinMax(hwnd) != 0
+            return
+
+        areaLeft := area.left
+        if spec.HasOwnProp("left") && spec.left > 0
+            areaLeft += spec.left
+        areaTop := area.top + spec.top
+        areaRight := area.right
+        areaBottom := area.bottom
+        if areaLeft >= areaRight || areaTop >= areaBottom
+            return
+        if spec.HasOwnProp("w") && spec.w > 0
+            areaRight := Min(areaRight, areaLeft + spec.w)
+        if spec.HasOwnProp("h") && spec.h > 0
+            areaBottom := Min(areaBottom, areaTop + spec.h)
+
+        ; Moving between monitors can change the resize borders.
+        ; Measure again after the first move to correct for that.
+        frame := Buffer(16, 0)
+        Loop 2 {
+            WinGetPos(&x, &y, &w, &h, hwnd)
+            ; DWMWA_EXTENDED_FRAME_BOUNDS excludes invisible borders.
+            if ( DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", hwnd, "UInt", 9, "Ptr", frame, "UInt", 16) != 0 ) {
+                return
+            }
+            left := NumGet(frame, 0, "Int")
+            top := NumGet(frame, 4, "Int")
+            right := NumGet(frame, 8, "Int")
+            bottom := NumGet(frame, 12, "Int")
+            if ( left == areaLeft && top == areaTop && right == areaRight && bottom == areaBottom ) {
+                return
+            }
+            x += areaLeft - left
+            y += areaTop - top
+            w += (areaRight - areaLeft) - (right - left)
+            h += (areaBottom - areaTop) - (bottom - top)
+
+            ; When a border crosses a DPI boundary, Windows can rescale
+            ; a combined move and resize. Do them separately, keeping
+            ; the current Z order and focus (SWP_NOZORDER | SWP_NOACTIVATE).
+            flags := 0x0004 | 0x0010
+            DllCall("User32\SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", x, "Int", y
+                , "Int", 0, "Int", 0, "UInt", flags | 0x0001) ; SWP_NOSIZE
+            DllCall("User32\SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", 0, "Int", 0
+                , "Int", w, "Int", h, "UInt", flags | 0x0002) ; SWP_NOMOVE
+            if ( A_Index == 1 ) {
+                Sleep(50)
+            }
         }
     }
 
