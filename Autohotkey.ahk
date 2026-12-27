@@ -421,7 +421,6 @@ class FFKeyboardMode {
   #^e:: progs.RunOrActivate( progs.EMACS )
   #^g:: progs.RunOrActivate( progs.CHAT_GPT )
   #+f:: progs.RunOrActivate( progs.TEAMCRAFT )
-  #^h:: progs.RunOrActivate( progs.CHATTY )
   #^l:: progs.RunOrActivate( progs.XIV_LAUNCHER )
   #^o:: progs.RunOrActivate( progs.OBS )
   #^p:: progs.RunOrActivate( progs.SPOTIFY )
@@ -432,7 +431,6 @@ class FFKeyboardMode {
   ;;#^t:: progs.RunOrActivate( progs.STEAM )
   #^u:: progs.RunOrActivate( progs.FIREFOX )
   #^x:: progs.RunOrActivate( progs.CODEX )
-  #^z:: progs.RunOrActivate( progs.BLIZZARD )
 
   #+e:: Edit
   #+r:: Reload
