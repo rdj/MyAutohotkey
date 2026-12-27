@@ -102,25 +102,72 @@ FFPassword() {
 
 FFCode() {
     EnvGet profile, USERPROFILE
-    helper := profile . "\projects\totp\totp\bin\Debug\totp.exe"
-    ; Read the helper's small stdout result directly, without the clipboard.
+    return FFRunCodeHelper(profile . "\projects\totp\totp\bin\Debug\totp.exe")
+}
+
+; A console window can steal focus from the launcher's code field.
+; Run the helper with CREATE_NO_WINDOW and capture only its stdout.
+FFRunCodeHelper(helper) {
+    p := A_PtrSize
+    VarSetCapacity(sa, 3*p, 0) ; SECURITY_ATTRIBUTES
+    NumPut(3*p, sa, 0, "UInt")
+    NumPut(1, sa, 2*p, "Int") ; inheritable handles
+    if (!DllCall("CreatePipe", "Ptr*", reader, "Ptr*", writer, "Ptr", &sa, "UInt", 0))
+        return
+
     try {
-        process := ComObjCreate("WScript.Shell").Exec("""" . helper . """")
+        if (!DllCall("SetHandleInformation", "Ptr", reader, "UInt", 1, "UInt", 0))
+            return
+        nullDevice := DllCall("CreateFileW", "WStr", "NUL", "UInt", 0xC0000000
+            , "UInt", 3, "Ptr", &sa, "UInt", 3, "UInt", 0, "Ptr", 0, "Ptr")
+        if (nullDevice == -1)
+            return
+
+        ; STARTUPINFO ends with hStdInput, hStdOutput and hStdError.
+        size := (p == 8) ? 104 : 68
+        VarSetCapacity(si, size, 0)
+        NumPut(size, si, 0, "UInt")
+        NumPut(0x100, si, 28+4*p, "UInt") ; STARTF_USESTDHANDLES
+        NumPut(nullDevice, si, size-3*p, "Ptr")
+        NumPut(writer, si, size-2*p, "Ptr")
+        NumPut(nullDevice, si, size-p, "Ptr")
+        VarSetCapacity(pi, 2*p+8, 0) ; PROCESS_INFORMATION
+        if (!DllCall("CreateProcessW", "WStr", helper, "Ptr", 0, "Ptr", 0, "Ptr", 0
+            , "Int", true, "UInt", 0x08000000, "Ptr", 0, "Ptr", 0, "Ptr", &si, "Ptr", &pi))
+            return
+        process := NumGet(pi, 0, "Ptr")
+        DllCall("CloseHandle", "Ptr", NumGet(pi, p, "Ptr"))
+        DllCall("CloseHandle", "Ptr", writer)
+        writer := 0
+
         started := DllCall("GetTickCount64", "Int64")
-        while (process.Status == 0) {
+        while (DllCall("WaitForSingleObject", "Ptr", process, "UInt", 0) == 0x102) {
             if (DllCall("GetTickCount64", "Int64") - started >= 3000) {
-                process.Terminate()
+                DllCall("TerminateProcess", "Ptr", process, "UInt", 1)
                 return
             }
             Sleep 25
         }
-        if (process.ExitCode != 0)
+        if (!DllCall("GetExitCodeProcess", "Ptr", process, "UInt*", status) || status != 0)
             return
-        code := Trim(process.StdOut.ReadAll(), "`r`n`t ")
-        if (RegExMatch(code, "^[0-9]{6}$"))
+
+        ; The complete result must fit in one small, nonblocking read.
+        VarSetCapacity(output, 32, 0)
+        if (!DllCall("PeekNamedPipe", "Ptr", reader, "Ptr", &output, "UInt", 32
+            , "UInt*", bytes, "UInt*", available, "Ptr", 0) || bytes != available || !bytes)
+            return
+        raw := StrGet(&output, bytes, "UTF-8")
+        code := Trim(raw, "`r`n`t ")
+        if (StrLen(raw) == bytes && RegExMatch(code, "^[0-9]{6}$"))
             return code
-    } catch e {
-        return
+    } finally {
+        if (process)
+            DllCall("CloseHandle", "Ptr", process)
+        if (nullDevice && nullDevice != -1)
+            DllCall("CloseHandle", "Ptr", nullDevice)
+        if (writer)
+            DllCall("CloseHandle", "Ptr", writer)
+        DllCall("CloseHandle", "Ptr", reader)
     }
 }
 
