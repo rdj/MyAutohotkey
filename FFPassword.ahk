@@ -111,10 +111,25 @@ FFPassword() {
 }
 
 FFCode() {
-    clipboard := ""
-    run % comspec " /c c:\Users\ryan\projects\totp\totp\bin\Debug\totp.exe | clip",,hide
-    ClipWait
-    code := Trim(clipboard, "`r`n`t ")
-    clipboard := ""
-    return code
-}    
+    EnvGet profile, USERPROFILE
+    helper := profile . "\projects\totp\totp\bin\Debug\totp.exe"
+    ; Read the helper's small stdout result directly, without the clipboard.
+    try {
+        process := ComObjCreate("WScript.Shell").Exec("""" . helper . """")
+        started := DllCall("GetTickCount64", "Int64")
+        while (process.Status == 0) {
+            if (DllCall("GetTickCount64", "Int64") - started >= 3000) {
+                process.Terminate()
+                return
+            }
+            Sleep 25
+        }
+        if (process.ExitCode != 0)
+            return
+        code := Trim(process.StdOut.ReadAll(), "`r`n`t ")
+        if (RegExMatch(code, "^[0-9]{6}$"))
+            return code
+    } catch e {
+        return
+    }
+}
